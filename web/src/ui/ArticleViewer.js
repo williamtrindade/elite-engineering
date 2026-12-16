@@ -48,6 +48,11 @@ export class ArticleViewer {
 
         this.show(article, { card });
         this.DOM.loading.classList.remove('hidden');
+        // Some posts never fire load (a tracker that hangs) though they show: stop the spinner anyway
+        const id = this.openId;
+        whenLoaded(this.DOM.frame, 3000).then(() => {
+            if (id === this.openId) this.DOM.loading.classList.add('hidden');
+        });
 
         // clip-path, not scale: a scaled iframe would show the post stretched
         this.animate(this.DOM.overlay, this.canMorph()

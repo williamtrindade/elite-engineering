@@ -9,7 +9,9 @@ export const companiesList = [
         domain: 'meta.com',
         logo: 'meta.webp',
         feeds: [
-            new Feed({ url: 'https://engineering.fb.com/feed/', embeddable: true })
+            // Not embeddable: it allows iframes, but asks for cookie consent on every post there
+            // (a cookie in an iframe is third-party, so the browser doesn't keep the answer)
+            new Feed({ url: 'https://engineering.fb.com/feed/' })
         ],
     }),
     new Company({
@@ -137,7 +139,8 @@ export const companiesList = [
         feeds: [
             // The main feed mixes product, company and policy news since 2015 (~1300 items)
             new Feed({ url: 'https://openai.com/news/rss.xml', categories: ['Engineering', 'Research', 'Security'], limit: 30 }),
-            new Feed({ url: 'https://alignment.openai.com/rss.xml', embeddable: true })
+            // Not embeddable: its posts now redirect to openai.com, which forbids iframes (frame-ancestors 'none')
+            new Feed({ url: 'https://alignment.openai.com/rss.xml' })
         ],
     }),
     new Company({

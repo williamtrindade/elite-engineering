@@ -33,7 +33,7 @@ Open **http://localhost:8788**.
 
 - **`web/`**: front end in plain HTML, CSS and ES modules, with no build step. It parses the feeds in the browser and caches the articles in `localStorage` for **12 h**. It waits for the feeds for at most **3 s** and then shows what arrived: a slower feed is left out of that visit, keeps loading in the background, and shows up on the next one from the cache. The page never reorders itself after it shows. A shared Reels link (`?reel=`) waits for every feed instead, since the article may be in a slow one. It gives up on a feed the API doesn't answer within **10 s**.
 - **`api/`**: fetches the feeds for the browser, because blogs block cross-origin requests. It only serves feeds listed in `web/data/companies.js`, caches them for **30 min**, accepts only the site's origins, and allows **120 requests/min per IP** (an uncached page load makes one per feed). A blog that doesn't answer within **8 s** gets a `502`, so it can't hold the request. It runs on Cloudflare Workers in production and on Node locally.
-- **Reading inside the site:** posts from the 11 blogs that allow iframes (Meta, Cloudflare, Slack, Spotify, Shopify, IBM, Yelp, Canva, Grab, Zalando, OpenAI Alignment) open in a panel over the page, with an "Original" button; the rest open in a new tab ([details](#reading-inside-the-site)).
+- **Reading inside the site:** posts from the 9 blogs that allow iframes (Cloudflare, Slack, Spotify, Shopify, IBM, Yelp, Canva, Grab, Zalando) open in a panel over the page, with an "Original" button; the rest open in a new tab ([details](#reading-inside-the-site)).
 - **Light and dark theme:** it follows the system until the reader picks one with the ☀️/🌙 button; the choice is kept in `localStorage` ([details](#light-and-dark-theme)).
 - **Images** are not proxied: the browser downloads them straight from each blog ([details](#article-images)).
 
@@ -214,7 +214,9 @@ Motion shows where a post opens, so there's no legend to read (`web/src/ui/cardM
 It only works for blogs that allow it, so it's opt-in per feed with `embeddable: true` in `web/data/companies.js`. Most blogs forbid it with `X-Frame-Options` or `Content-Security-Policy: frame-ancestors`, and then an iframe stays blank; their posts open in a new tab. Before marking a feed, check both:
 
 1. **Headers** of a few posts: no `X-Frame-Options: DENY|SAMEORIGIN`, and no `frame-ancestors` that leaves our site out.
-2. **A real browser:** open one in the viewer. Etsy and Nubank pass the header check but refuse to load (Etsy) or render blank (Nubank) in an iframe, so they aren't marked.
+2. **A real browser:** open one in the viewer. Etsy and Nubank pass the header check but refuse to load (Etsy) or render blank (Nubank) in an iframe, so they aren't marked. Meta loads, but asks for cookie consent on every post: a cookie inside an iframe is third-party, so browsers don't keep the answer, and the site can't answer for the reader. OpenAI Alignment's posts now redirect to openai.com, which forbids iframes.
+
+The spinner waits for the post's `load` event, or 3 s at most: some posts (Cloudflare's, with a tracker that hangs) show long before `load` fires, if it ever does.
 
 The iframe is sandboxed without `allow-top-navigation`, so a post can't navigate our page away. Blogs may change their headers later; the **Original** button is always there as the way out.
 
