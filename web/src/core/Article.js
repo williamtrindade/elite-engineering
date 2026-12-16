@@ -1,5 +1,5 @@
 export class Article {
-    constructor({categories, excerpt, image, link, pubDate, title, companyId, companyName, timestamp}) {
+    constructor({categories, excerpt, image, link, pubDate, title, companyId, companyName, timestamp, embeddable = false}) {
         this.categories = categories;
         this.excerpt = excerpt;
         this.image = image || '';
@@ -9,6 +9,8 @@ export class Article {
         this.timestamp = timestamp || 0;
         this.companyId = companyId;
         this.companyName = companyName;
+        // Opens inside the site (Feed.embeddable)
+        this.embeddable = embeddable;
     }
 
     get isNew() {

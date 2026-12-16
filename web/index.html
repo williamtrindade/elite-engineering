@@ -170,6 +170,32 @@
 </button>
 
 <!-- Reels Mode (fullscreen, one article at a time) -->
+<!-- Article viewer (src/ui/ArticleViewer.js): posts from blogs that allow iframes open here -->
+<div id="viewerOverlay" class="viewer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div id="viewerTopbar" class="viewer-topbar glass">
+        <!-- Shown while a post opened from Reels loads (ArticleViewer.openOverReel) -->
+        <div class="viewer-progress" aria-hidden="true"></div>
+        <div class="min-w-0 flex-1">
+            <p id="viewerCompany" class="text-xs font-semibold uppercase tracking-wide text-gray-400 truncate"></p>
+            <h2 id="viewerTitle" class="text-sm md:text-base font-semibold text-white truncate"></h2>
+        </div>
+        <a id="viewerOriginal" target="_blank" rel="noopener" class="viewer-btn text-white hover:bg-white/10" aria-label="Open on the original site">
+            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            <span class="hidden sm:inline text-sm font-medium">Original</span>
+        </a>
+        <button id="viewerCloseBtn" type="button" class="viewer-btn text-white hover:bg-white/10" aria-label="Close article">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="viewer-body">
+        <div id="viewerLoading" class="viewer-loading"><div class="loader"></div></div>
+        <!-- sandbox without allow-top-navigation: the post can't navigate our page away -->
+        <iframe id="viewerFrame" title="Article"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+</div>
+
 <div id="reelsOverlay" class="reels-overlay hidden" role="dialog" aria-modal="true" aria-label="Reels mode">
     <div id="reelsStage" class="reels-stage" aria-live="polite"></div>
 

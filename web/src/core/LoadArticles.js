@@ -57,7 +57,8 @@ export class LoadArticles {
                 pubDate: item.pubDate,
                 title: item.title,
                 companyId: company.id,
-                companyName: company.name
+                companyName: company.name,
+                embeddable: feed.embeddable
             }));
         } catch {
             return [];

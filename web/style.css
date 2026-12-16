@@ -457,6 +457,117 @@ body.reels-open {
     background: rgba(255, 255, 255, 0.2);
 }
 
+/* Article viewer (ArticleViewer.js): the post in an iframe, full screen, above everything but Reels */
+body.viewer-open {
+    overflow: hidden;
+}
+.viewer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #0f172a;
+}
+.viewer-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    padding-top: max(0.6rem, env(safe-area-inset-top));
+    border-width: 0 0 1px 0;
+}
+.viewer-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+.viewer-body {
+    position: relative;
+    flex: 1;
+    background: inherit;
+}
+.viewer-body iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #ffffff;
+}
+.viewer-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: inherit;
+}
+body.viewer-open .back-to-top {
+    display: none;
+}
+
+/* Over Reels (ArticleViewer.openOverReel): above Reels, see-through while the post loads so the
+   reel holds the screen, and the post fades in over it once it loads */
+.viewer-overlay.viewer-over-reels,
+[data-theme="light"] .viewer-overlay.viewer-over-reels {
+    z-index: 55;
+    background: transparent;
+}
+/* The top bar sits on the reel's cover, which may be white: darker glass keeps its text readable
+   (the light theme's .glass rule wins and keeps it light, with dark text) */
+.viewer-over-reels .viewer-topbar {
+    background: rgba(15, 23, 42, 0.82);
+}
+/* Hidden, so it mustn't take taps meant for the reel either (they'd follow links in the post) */
+.viewer-over-reels.is-loading .viewer-body iframe {
+    opacity: 0;
+    pointer-events: none;
+}
+.viewer-topbar {
+    position: relative;
+}
+.viewer-progress {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    overflow: hidden;
+}
+.viewer-over-reels.is-loading .viewer-progress {
+    display: block;
+}
+.viewer-progress::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: var(--accent, rgb(99 102 241));
+    animation: viewer-progress 1.1s ease-in-out infinite;
+}
+@keyframes viewer-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .viewer-progress::after {
+        width: 100%;
+        animation: none;
+        opacity: 0.6;
+    }
+}
+
 /* Featured section (UI.renderFeatured): one large card + two stacked on desktop, a column on mobile */
 .featured-grid {
     display: grid;
@@ -526,6 +637,40 @@ body.reels-open {
 @media (prefers-reduced-motion: reduce) {
     .featured-card { transition: none; }
     .featured-card:hover { transform: none; }
+}
+
+/* Where a post opens (cardMotion.js): a hover hint in the card's corner, ⤢ inside the site or
+   ↗ on the blog, and the ↗ that flies off on an outbound click. A dark chip reads on any cover. */
+.card-corner,
+.card-fly {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: #f8fafc;
+    background: rgba(2, 6, 23, 0.6);
+    pointer-events: none;
+}
+.card-corner {
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+@media (hover: hover) {
+    .article-card:hover .card-corner {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-corner { transition: none; }
 }
 
 /* Back to top (BackToTop.js): below the Reels overlay (z-index 50) and hidden while it's open */
@@ -686,6 +831,9 @@ body.reels-open .back-to-top {
     }
 }
 
+[data-theme="light"] .viewer-overlay {
+    background: #f8fafc;
+}
 [data-theme="light"] .loader {
     border-color: rgba(15, 23, 42, 0.1);
     border-top-color: #4f46e5;

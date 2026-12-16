@@ -9,7 +9,7 @@ export const companiesList = [
         domain: 'meta.com',
         logo: 'meta.webp',
         feeds: [
-            new Feed({ url: 'https://engineering.fb.com/feed/' })
+            new Feed({ url: 'https://engineering.fb.com/feed/', embeddable: true })
         ],
     }),
     new Company({
@@ -69,7 +69,7 @@ export const companiesList = [
         color: '#0f62fe',
         logo: 'ibm.webp',
         feeds: [
-            new Feed({ url: 'https://research.ibm.com/rss' })
+            new Feed({ url: 'https://research.ibm.com/rss', embeddable: true })
         ],
     }),
     new Company({
@@ -88,7 +88,7 @@ export const companiesList = [
         logo: 'cloudflare.webp',
         whiteLogo: true,
         feeds: [
-            new Feed({ url: 'https://blog.cloudflare.com/rss/' })
+            new Feed({ url: 'https://blog.cloudflare.com/rss/', embeddable: true })
         ],
     }),
     new Company({
@@ -97,7 +97,7 @@ export const companiesList = [
         color: '#1db954',
         logo: 'spotify.webp',
         feeds: [
-            new Feed({ url: 'https://engineering.atspotify.com/feed/' })
+            new Feed({ url: 'https://engineering.atspotify.com/feed/', embeddable: true })
         ],
     }),
     new Company({
@@ -116,7 +116,7 @@ export const companiesList = [
         color: '#e01e5a',
         logo: 'slack.webp',
         feeds: [
-            new Feed({ url: 'https://slack.engineering/feed/' })
+            new Feed({ url: 'https://slack.engineering/feed/', embeddable: true })
         ],
     }),
     new Company({
@@ -137,7 +137,7 @@ export const companiesList = [
         feeds: [
             // The main feed mixes product, company and policy news since 2015 (~1300 items)
             new Feed({ url: 'https://openai.com/news/rss.xml', categories: ['Engineering', 'Research', 'Security'], limit: 30 }),
-            new Feed({ url: 'https://alignment.openai.com/rss.xml' })
+            new Feed({ url: 'https://alignment.openai.com/rss.xml', embeddable: true })
         ],
     }),
     new Company({
@@ -176,7 +176,7 @@ export const companiesList = [
         logo: 'shopify.webp',
         feeds: [
             // The whole blog history (~400 items)
-            new Feed({ url: 'https://shopify.engineering/blog.atom', limit: 20 })
+            new Feed({ url: 'https://shopify.engineering/blog.atom', limit: 20, embeddable: true })
         ],
     }),
     new Company({
@@ -249,6 +249,7 @@ export const companiesList = [
         color: '#f16521',
         logo: 'etsy.webp',
         feeds: [
+            // Not embeddable: its headers allow iframes, but the page refuses to load in one
             new Feed({ url: 'https://www.etsy.com/codeascraft/rss' })
         ],
     }),
@@ -268,7 +269,7 @@ export const companiesList = [
         color: '#ff1a1a',
         logo: 'yelp.webp',
         feeds: [
-            new Feed({ url: 'https://engineeringblog.yelp.com/feed.xml' })
+            new Feed({ url: 'https://engineeringblog.yelp.com/feed.xml', embeddable: true })
         ],
     }),
     new Company({
@@ -277,7 +278,7 @@ export const companiesList = [
         color: '#00c4cc',
         logo: 'canva.webp',
         feeds: [
-            new Feed({ url: 'https://www.canva.dev/blog/engineering/feed.xml' })
+            new Feed({ url: 'https://www.canva.dev/blog/engineering/feed.xml', embeddable: true })
         ],
     }),
     new Company({
@@ -286,7 +287,7 @@ export const companiesList = [
         color: '#00b14f',
         logo: 'grab.webp',
         feeds: [
-            new Feed({ url: 'https://engineering.grab.com/feed.xml' })
+            new Feed({ url: 'https://engineering.grab.com/feed.xml', embeddable: true })
         ],
     }),
     new Company({
@@ -295,7 +296,7 @@ export const companiesList = [
         color: '#ff6900',
         logo: 'zalando.webp',
         feeds: [
-            new Feed({ url: 'https://engineering.zalando.com/atom.xml', limit: 20 })
+            new Feed({ url: 'https://engineering.zalando.com/atom.xml', limit: 20, embeddable: true })
         ],
     }),
     new Company({
@@ -308,6 +309,7 @@ export const companiesList = [
             new Feed({
                 url: 'https://building.nubank.com/feed/',
                 categories: ['Engineering', 'Software Engineering', 'Data & Analytics', 'Data science & Machine Learning', 'AI Research']
+                // Not embeddable: its headers allow iframes, but the page renders blank in one
             })
         ],
     }),

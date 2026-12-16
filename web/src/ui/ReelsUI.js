@@ -36,7 +36,11 @@ export class ReelsUI {
     lastFocused = null;
     toastTimer = null;
 
-    constructor() {
+    /**
+     * @param {import('./ArticleViewer.js').ArticleViewer} viewer  opens embeddable posts over the reel
+     */
+    constructor(viewer) {
+        this.viewer = viewer;
         this.DOM.closeBtn.addEventListener('click', () => this.close());
         this.DOM.prevBtn.addEventListener('click', () => this.go(-1));
         this.DOM.nextBtn.addEventListener('click', () => this.go(1));
@@ -109,6 +113,9 @@ export class ReelsUI {
     }
 
     onKeyDown(e) {
+        // The viewer is over the reel: Esc is its, and arrows mustn't change the reel behind it
+        if (this.viewer.isOpen) return;
+
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             this.go(1);
@@ -331,6 +338,9 @@ export class ReelsUI {
             ? `<p class="reels-excerpt">${escapeHtml(article.excerpt)}</p>`
             : '';
 
+        // Same symbols as the grid's hover hint: ⤢ opens over the reel, ↗ leaves for the blog
+        const readIcon = article.embeddable ? 'fa-up-right-and-down-left-from-center' : 'fa-arrow-up-right-from-square';
+
         const card = document.createElement('article');
         card.className = 'reels-card';
         card.innerHTML = `
@@ -354,7 +364,7 @@ export class ReelsUI {
                 ${excerpt}
 
                 <a href="${link}" target="_blank" rel="noopener noreferrer" class="reels-read-link">
-                    Read full article <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                    Read full article <i class="fas ${readIcon} text-xs"></i>
                 </a>
             </div>
 
@@ -382,6 +392,8 @@ export class ReelsUI {
             logo.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(article.companyName)}&background=random&color=fff&size=56&rounded=true`;
         }, { once: true });
 
+        // Embeddable posts continue on this screen; the rest (and Ctrl/Cmd-clicks) keep the new tab
+        card.querySelector('.reels-read-link').addEventListener('click', (event) => this.viewer.openOverReel(article, event, card));
         card.querySelector('[data-action="share"]').addEventListener('click', () => this.share(article));
         card.querySelector('[data-action="copy"]').addEventListener('click', () => this.copyLink(article));
 

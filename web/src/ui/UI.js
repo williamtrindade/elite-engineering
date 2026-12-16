@@ -3,8 +3,28 @@ import { escapeHtml, formatDate } from './format.js';
 import { Theme } from './Theme.js';
 import { createArticleMedia } from './ArticleMedia.js';
 import { createSponsorGridCard } from './SponsorCard.js';
+import { flyOut, opensInside } from './cardMotion.js';
+
+// Hover hint on desktop, the same symbols as the motion: ⤢ grows into the site, ↗ leaves for the blog
+// Mouse only: on touch, pointerdown also starts every scroll, so the arrow would flash on each one
+const flyOutOnPress = (card, article) => card.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button === 0 && !opensInside(article, event)) flyOut(card);
+});
+
+const cardCorner = (article) => Object.assign(document.createElement('span'), {
+    className: 'card-corner',
+    ariaHidden: 'true',
+    innerHTML: `<i class="fas ${article.embeddable ? 'fa-up-right-and-down-left-from-center' : 'fa-arrow-up-right-from-square'}"></i>`
+});
 
 export class UI {
+    /**
+     * @param {import('./ArticleViewer.js').ArticleViewer} viewer  opens posts inside the site when their blog allows it
+     */
+    constructor(viewer) {
+        this.viewer = viewer;
+    }
+
      DOM = {
         searchInput: document.getElementById('searchInput'),
         clearSearchBtn: document.getElementById('clearSearchBtn'),
@@ -109,8 +129,9 @@ export class UI {
             }
 
             const card = document.createElement('article');
-            card.className = 'article-card glass-panel glass-hover rounded-2xl overflow-hidden flex flex-col h-full cursor-pointer';
-            card.onclick = () => window.open(article.link, '_blank');
+            card.className = 'article-card glass-panel glass-hover rounded-2xl overflow-hidden flex flex-col h-full cursor-pointer relative';
+            card.onclick = (event) => this.viewer.open(article, event, card) || window.open(article.link, '_blank');
+            flyOutOnPress(card, article);
 
             const foundCompany = state.companies.find(
                 company => company.id === article.companyId
@@ -133,7 +154,7 @@ export class UI {
                             <span class="text-xs font-semibold text-gray-300 tracking-wide uppercase">${article.companyName}</span>
                             ${newBadge}
                         </div>
-                        <span class="text-xs text-gray-400"><i class="far fa-calendar-alt mr-1"></i>${formatDate(article.pubDate)}</span>
+                        <span class="text-xs text-gray-400 whitespace-nowrap"><i class="far fa-calendar-alt mr-1"></i>${formatDate(article.pubDate)}</span>
                     </div>
 
                     <h2 class="text-xl font-bold mb-3 text-white leading-tight group-hover:text-indigo-400 transition-colors">
@@ -155,7 +176,7 @@ export class UI {
                         </span>
                     </div>
                 `;
-            card.append(createArticleMedia(article, foundCompany, { className: 'aspect-video' }), body);
+            card.append(createArticleMedia(article, foundCompany, { className: 'aspect-video' }), body, cardCorner(article));
             fragment.appendChild(card);
         });
 
@@ -177,6 +198,9 @@ export class UI {
             card.target = '_blank';
             card.rel = 'noopener';
             card.className = `featured-card article-card glass-panel rounded-2xl ${isMain ? 'featured-card-main' : ''}`;
+            // A real link (Ctrl/Cmd-click, crawlers); a plain click on an embeddable post opens the viewer.
+            card.addEventListener('click', (event) => this.viewer.open(article, event, card));
+            flyOutOnPress(card, article);
 
             const body = document.createElement('div');
             body.className = 'featured-body';
@@ -195,7 +219,7 @@ export class UI {
             `;
 
             // Grid images load lazily; these are at the top of the page, so fetch them right away
-            card.append(createArticleMedia(article, company, { className: 'featured-media', eager: true }), body);
+            card.append(createArticleMedia(article, company, { className: 'featured-media', eager: true }), body, cardCorner(article));
             this.DOM.featuredGrid.appendChild(card);
         });
     }

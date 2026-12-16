@@ -126,3 +126,15 @@ test('LoadArticles drops the images of a feed whose blog blocks them on other si
 
     assert.equal(article.image, '');
 });
+
+test('LoadArticles marks articles from embeddable feeds, so they open inside the site', async () => {
+    const feeds = { async fetch() { return { feed: {}, items: [item('a', '2026-01-01')] }; } };
+    const twoFeeds = [
+        new Company({ id: 'a', name: 'A', feeds: [new Feed({ url: 'https://a/feed', embeddable: true })] }),
+        new Company({ id: 'b', name: 'B', feeds: [new Feed({ url: 'https://b/feed' })] })
+    ];
+
+    const articles = await new LoadArticles(feeds).execute(twoFeeds);
+
+    assert.deepEqual(articles.map(a => [a.companyId, a.embeddable]).sort(), [['a', true], ['b', false]]);
+});

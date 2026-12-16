@@ -33,6 +33,7 @@ Open **http://localhost:8788**.
 
 - **`web/`**: front end in plain HTML, CSS and ES modules, with no build step. It parses the feeds in the browser and caches the articles in `localStorage` for **12 h**. It waits for the feeds for at most **3 s** and then shows what arrived: a slower feed is left out of that visit, keeps loading in the background, and shows up on the next one from the cache. The page never reorders itself after it shows. A shared Reels link (`?reel=`) waits for every feed instead, since the article may be in a slow one. It gives up on a feed the API doesn't answer within **10 s**.
 - **`api/`**: fetches the feeds for the browser, because blogs block cross-origin requests. It only serves feeds listed in `web/data/companies.js`, caches them for **30 min**, accepts only the site's origins, and allows **120 requests/min per IP** (an uncached page load makes one per feed). A blog that doesn't answer within **8 s** gets a `502`, so it can't hold the request. It runs on Cloudflare Workers in production and on Node locally.
+- **Reading inside the site:** posts from the 11 blogs that allow iframes (Meta, Cloudflare, Slack, Spotify, Shopify, IBM, Yelp, Canva, Grab, Zalando, OpenAI Alignment) open in a panel over the page, with an "Original" button; the rest open in a new tab ([details](#reading-inside-the-site)).
 - **Light and dark theme:** it follows the system until the reader picks one with the ☀️/🌙 button; the choice is kept in `localStorage` ([details](#light-and-dark-theme)).
 - **Images** are not proxied: the browser downloads them straight from each blog ([details](#article-images)).
 
@@ -60,7 +61,7 @@ web/
     core/             Article, Company, Feed, filterArticles, pickFeatured, sponsorSlots, LoadArticles
     ports.js          interfaces: FeedGateway, KeyValueStore
     adapters/         API client, feed parser, localStorage cache
-    ui/               grid, Featured section, sponsor cards, Reels, share links, light/dark theme, screen state
+    ui/               grid, Featured section, sponsor cards, Reels, article viewer and its motion, share links, light/dark theme, screen state
     main.js           wires adapters into the core
 test/                 api/, web/, architecture.test.js
 docs/                 diagrams (docs/diag) and design notes (docs/superpowers/specs)
@@ -96,7 +97,7 @@ Secrets (a database or login key, later on) never go in the repository: use `.en
 new Feed({ url: 'https://openai.com/news/rss.xml', categories: ['Engineering', 'Research', 'Security'], limit: 30 })
 ```
 
-If the blog blocks its images on other sites (the browser logs `ERR_BLOCKED_BY_RESPONSE`), add `images: false` so its cards use the logo instead (AMD's GPUOpen does this). Logos are 256×256 `.webp` with a transparent background; [Simple Icons](https://simpleicons.org) has most brands as SVG, in their brand color. Each page load without cache makes one API request per feed, so keep `RATE_LIMIT_REQUESTS` well above the number of feeds.
+If the blog lets its posts open in an iframe, add `embeddable: true` so they open inside the site ([how to check](#reading-inside-the-site)). If the blog blocks its images on other sites (the browser logs `ERR_BLOCKED_BY_RESPONSE`), add `images: false` so its cards use the logo instead (AMD's GPUOpen does this). Logos are 256×256 `.webp` with a transparent background; [Simple Icons](https://simpleicons.org) has most brands as SVG, in their brand color. Each page load without cache makes one API request per feed, so keep `RATE_LIMIT_REQUESTS` well above the number of feeds.
 
 **Featured section:** above the grid, the 3 newest articles with a cover image, at most one per company (`web/src/core/pickFeatured.js`). It shows only on the home view (no company filter, no search), and those articles are left out of the grid below; Reels still goes through every article. Change `count` there to show more or fewer.
 
@@ -135,7 +136,7 @@ npm test
 | `test/api/adapters.test.js`, `contracts/` | each adapter against its port's contract, and the timeout on a blog that never answers |
 | `test/api/node.test.js` | Node server |
 | `api/platforms/cloudflare/test/` | Worker wiring and `wrangler.jsonc` checks (removed along with the folder) |
-| `test/web/` | feed parser (real RSS/Atom fixtures), search, Featured picks, sponsor slots and the advertise page, Reels gestures (drag, wheel), share and search links, light/dark theme choice, article loading (the 3 s wait, and waiting for every feed) and cache, the API client's timeout, SEO tags |
+| `test/web/` | feed parser (real RSS/Atom fixtures), search, Featured picks, sponsor slots and the advertise page, Reels gestures (drag, wheel), share and search links, light/dark theme choice, article loading (the 3 s wait, waiting for every feed, embeddable posts) and cache, the viewer's grow-from-card geometry, the API client's timeout, SEO tags |
 | `test/architecture.test.js` | the core doesn't import adapters, and Cloudflare code stays in its folder |
 
 ## Deployment
@@ -201,6 +202,21 @@ Reels' **Share** and **Copy** buttons link to our site, not the blog, so the lin
 3. If it finds the article, Reels opens on it. If not (the post left the feed, the URL changed, or its blog didn't answer in time), the param is dropped and the home page stays.
 
 While browsing Reels, the address bar shows the current article's link; closing Reels removes it.
+
+### Reading inside the site
+
+Clicking a card opens the post in `ArticleViewer` (`web/src/ui/ArticleViewer.js`): a full-screen panel over the page with the post in an `<iframe>`, the company and title on top, an **Original** button (new tab) and a close button (or Esc). Ctrl/Cmd/Shift-click still opens a new tab.
+
+In Reels, **Read full article** on one of these posts (its icon is ⤢, the grid's "opens here" symbol, instead of ↗) opens the same viewer over the reel (`ArticleViewer.openOverReel`), so reading feels like the same screen: the reel stays while the post loads (its text lifts away, the top bar slides in with a thin progress bar), and the post fades in over it once it loads, or after 3 s at most. Closing brings back the same reel. The **Open** action, and Read on other posts, still open a new tab.
+
+Motion shows where a post opens, so there's no legend to read (`web/src/ui/cardMotion.js`): the viewer grows out of the clicked card and shrinks back into it on close (a fade if the card is gone), and pressing the mouse on a post that opens on its blog sends an ↗ flying off its card (on press, not click: the new tab takes focus on click and would hide it; not on touch, where a press also starts a scroll). On desktop, hovering a card shows the same symbol in its corner: ⤢ for inside the site, ↗ for the blog. With reduced motion on, the viewer fades and nothing flies.
+
+It only works for blogs that allow it, so it's opt-in per feed with `embeddable: true` in `web/data/companies.js`. Most blogs forbid it with `X-Frame-Options` or `Content-Security-Policy: frame-ancestors`, and then an iframe stays blank; their posts open in a new tab. Before marking a feed, check both:
+
+1. **Headers** of a few posts: no `X-Frame-Options: DENY|SAMEORIGIN`, and no `frame-ancestors` that leaves our site out.
+2. **A real browser:** open one in the viewer. Etsy and Nubank pass the header check but refuse to load (Etsy) or render blank (Nubank) in an iframe, so they aren't marked.
+
+The iframe is sandboxed without `allow-top-navigation`, so a post can't navigate our page away. Blogs may change their headers later; the **Original** button is always there as the way out.
 
 ### Light and dark theme
 
