@@ -44,6 +44,17 @@
 </head>
 <body class="antialiased">
 
+<!-- Same minimal top bar as the home page; the wordmark goes home -->
+<header class="top-bar">
+    <div class="top-bar-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 items-center gap-4">
+        <a href="./" class="wordmark" aria-label="Elite Engineering home">Elite Engineering</a>
+        <!-- Icon and label set by src/ui/ColorScheme.js -->
+        <button type="button" id="themeBtn" class="top-bar-btn" aria-label="Switch theme" title="Switch theme">
+            <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+        </button>
+    </div>
+</header>
+
 <!-- The contact links (data-advertise-contact) must match ADVERTISE_CONTACT in data/sponsors.js;
      test/web/sponsors.test.js checks it. -->
 <div class="page-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
@@ -127,7 +138,7 @@
     </main>
 </div>
 
-<!-- Bottom nav: same as the home page's; Reels and Search open there (src/main.js, openNavHash) -->
+<!-- Bottom nav: the home page's without the filter (there's no feed here); Reels and Search open there (src/main.js, openNavHash) -->
 <nav id="bottomNav" class="bottom-nav" aria-label="Main">
     <a href="./" data-nav-item="home" class="bottom-nav-item" aria-label="Home" title="Home">
         <i class="fas fa-house" aria-hidden="true"></i>
@@ -141,10 +152,6 @@
     <a href="advertise" data-nav-item="advertise" class="bottom-nav-item is-active" aria-current="page" aria-label="Advertise with us" title="Advertise with us">
         <i class="fas fa-bullhorn" aria-hidden="true"></i>
     </a>
-    <!-- Icon and label set by src/ui/ColorScheme.js -->
-    <button type="button" id="themeBtn" data-nav-item="theme" class="bottom-nav-item" aria-label="Switch theme" title="Switch theme">
-        <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
-    </button>
 </nav>
 
 <script type="module">

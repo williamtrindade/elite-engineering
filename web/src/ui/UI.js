@@ -75,8 +75,7 @@ export class UI {
         errorMessage: document.getElementById('errorMessage'),
         reelsBtn: document.getElementById('reelsBtn'),
         briefing: document.getElementById('briefing'),
-        briefingDate: document.getElementById('briefingDate'),
-        briefingSummary: document.getElementById('briefingSummary'),
+        briefingLine: document.getElementById('briefingLine'),
         briefingFaces: document.getElementById('briefingFaces'),
         topicList: document.getElementById('topicList'),
         topicChips: document.getElementById('topicChips'),
@@ -137,56 +136,60 @@ export class UI {
     }
 
     renderFilters() {
-        const container = document.getElementById('filterContainer');
-        // Re-rendering empties the row, which would snap the mobile scroll back to the start
-        const scrollLeft = container.scrollLeft;
+        const container = this.DOM.filterContainer;
+        // Re-rendering empties the list, which would snap its scroll back to the top
+        const scrollTop = container.scrollTop;
         container.innerHTML = '';
 
         const picked = state.selectedCompanies.map(id => state.companies.find(c => c.id === id)).filter(Boolean);
         Theme.apply(picked[0]?.color, document.documentElement, picked.slice(1).map(c => c.color));
 
-        // Back to every blog. Text, not a logo, so no grayscale filter (see .filter-all)
-        const all = document.createElement('button');
-        all.type = 'button';
-        all.className = `filter-all ${picked.length ? '' : 'is-active'}`;
-        all.textContent = 'All';
-        all.setAttribute('aria-pressed', String(!picked.length));
-        all.title = 'Show every blog';
-        all.addEventListener('click', () => {
-            if (!state.selectedCompanies.length) return;
-            state.selectedCompanies = [];
-            this.update();
-        });
-        container.appendChild(all);
-
-        state.companies.forEach(company => {
+        const row = ({ label, logo = '', active, onClick, title }) => {
             const btn = document.createElement('button');
-            const isActive = state.selectedCompanies.includes(company.id);
+            btn.type = 'button';
+            btn.className = `filter-row ${active ? 'is-active' : ''}`;
+            btn.setAttribute('aria-pressed', String(active));
+            if (title) btn.title = title;
+            btn.innerHTML = `${logo}<span class="filter-row-name">${escapeHtml(label)}</span>
+                <i class="fas fa-check filter-row-check" aria-hidden="true"></i>`;
+            btn.addEventListener('click', onClick);
+            container.appendChild(btn);
+        };
 
-            // White logos get .logo-white on the button, not the <img>: iOS Safari clips an image
-            // whose filter sits inside the button's own filter (grayscale), so it's one filter here
-            btn.className = `company-filter cursor-pointer ${isActive ? 'opacity-100 scale-110' : 'opacity-50'} ${company.whiteLogo ? 'logo-white' : ''}`;
-
-            if (isActive) {
-                btn.classList.add('active');
+        // Back to every blog
+        row({
+            label: 'All blogs',
+            logo: '<span class="filter-row-logo filter-row-all" aria-hidden="true"><i class="fas fa-layer-group"></i></span>',
+            active: !picked.length,
+            title: 'Show every blog',
+            onClick: () => {
+                if (!state.selectedCompanies.length) return;
+                state.selectedCompanies = [];
+                this.update();
             }
+        });
 
-            btn.innerHTML = `<img src="static/${company.logo}" alt="${company.name}" title="${company.name}">`;
-
-            btn.setAttribute('aria-pressed', String(isActive));
-            // The logo row picks several blogs: each click adds or removes one
-            btn.addEventListener('click', () => {
+        // Each tap adds or removes one blog. The grayscale filter sits on the <img> alone, with the
+        // white-logo invert in the same filter: iOS Safari clips an image whose filter is nested
+        // inside another element's filter.
+        state.companies.forEach(company => row({
+            label: company.name,
+            logo: `<img src="static/${company.logo}" alt="" class="filter-row-logo ${company.whiteLogo ? 'logo-white' : ''}">`,
+            active: state.selectedCompanies.includes(company.id),
+            onClick: () => {
                 state.toggleCompany(company.id);
                 this.update();
-            });
+            }
+        }));
 
-            container.appendChild(btn);
-        });
+        container.scrollTop = scrollTop;
 
-        container.scrollLeft = scrollLeft;
+        // The nav's filter button shows how many blogs are picked, since the tray is usually closed
+        const count = document.querySelector('#filterBtn [data-filter-count]');
+        if (count) count.textContent = picked.length ? String(picked.length) : '';
     }
 
-    // Today's briefing: the date as the headline, what's new in the last day and who posted it
+    // Today's briefing: greeting, date and what's new in the last day in one line, and who posted it
     renderBriefing() {
         const now = Date.now();
         const recent = state.allArticles.filter(a => a.timestamp && now - a.timestamp < DAY_MS);
@@ -195,13 +198,17 @@ export class UI {
             .filter(Boolean);
 
         const hour = new Date().getHours();
-        const greeting = hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
+        const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+        const date = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const news = recent.length
+            ? `${plural(recent.length, 'new post')} from ${plural(posters.length, 'blog')}`
+            : 'Nothing new since yesterday';
 
         this.DOM.briefing.classList.remove('hidden');
-        this.DOM.briefingDate.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-        this.DOM.briefingSummary.textContent = recent.length
-            ? `${greeting} ${plural(recent.length, 'new post')} from ${plural(posters.length, 'blog')} since yesterday.`
-            : `${greeting} Nothing new since yesterday, so here is the rest of the week.`;
+        // Phones drop the date (.briefing-when) so the line still fits without wrapping
+        this.DOM.briefingLine.innerHTML = `<span class="briefing-greeting">${greeting}</span>`
+            + `<span class="briefing-when"><span class="briefing-sep" aria-hidden="true"> · </span>${escapeHtml(date)}</span>`
+            + `<span class="briefing-sep" aria-hidden="true"> · </span>${escapeHtml(news)}`;
 
         this.DOM.briefingFaces.innerHTML = '';
         posters.slice(0, MAX_FACES).forEach(company => {

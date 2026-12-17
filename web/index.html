@@ -65,30 +65,19 @@
 </head>
 <body class="antialiased">
 
-<!-- Top bar: sticky strip with the EE mark and the company logos (they scroll sideways).
-     The search field lives here too and expands centered over it from the bottom nav's Search
-     (body.nav-searching, see src/ui/BottomNav.js) -->
+<!-- Top bar: sticky and minimal, like Instagram's: the wordmark and the theme button. The search
+     field lives here too and expands centered over it from the bottom nav's Search
+     (body.nav-searching, see src/ui/BottomNav.js). The company logos are in the filter tray. -->
 <header id="topBar" class="top-bar">
-    <div class="top-bar-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
-        <h1 class="shrink-0 text-xl md:text-2xl font-extrabold tracking-tight title-gradient">
-            <span aria-hidden="true">EE</span>
+    <div class="top-bar-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 items-center gap-4">
+        <h1 class="wordmark">
+            <span aria-hidden="true">Elite Engineering</span>
             <span class="sr-only">Elite Engineering: the best engineering articles from industry-leading tech blogs</span>
         </h1>
-
-        <!-- src/ui/filterScroll.js: on desktop the wheel scrolls the logos sideways, and the round
-             arrows (mouse only) show there's more and scroll it -->
-        <div id="filterStrip" class="filter-strip relative min-w-0 flex-1">
-            <h2 class="sr-only">Filter by company</h2>
-            <div id="filterContainer" class="filter-scroll flex flex-nowrap overflow-x-auto gap-4 py-2">
-                <!-- Filters injected via JS -->
-            </div>
-            <button id="filterPrevBtn" type="button" class="filter-arrow filter-arrow-prev" tabindex="-1" aria-hidden="true">
-                <i class="fas fa-chevron-left"></i>
-            </button>
-            <button id="filterNextBtn" type="button" class="filter-arrow filter-arrow-next" tabindex="-1" aria-hidden="true">
-                <i class="fas fa-chevron-right"></i>
-            </button>
-        </div>
+        <!-- Icon and label set by src/ui/ColorScheme.js -->
+        <button type="button" id="themeBtn" class="top-bar-btn" aria-label="Switch theme" title="Switch theme">
+            <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+        </button>
     </div>
 
     <div id="searchBar" class="search-field glass rounded-full p-1 items-center">
@@ -119,10 +108,10 @@
     </aside>
 
     <main class="home-main">
-        <!-- Today's briefing: the date, what's new since yesterday and who posted it -->
-        <section id="briefing" class="briefing hidden" aria-labelledby="briefingDate">
-            <h2 id="briefingDate" class="briefing-date"></h2>
-            <p id="briefingSummary" class="briefing-summary"></p>
+        <!-- Today's briefing: one line with the greeting, the date and what's new since yesterday,
+             then the logos of who posted it -->
+        <section id="briefing" class="briefing hidden" aria-labelledby="briefingLine">
+            <h2 id="briefingLine" class="briefing-line"></h2>
             <div id="briefingFaces" class="briefing-faces"></div>
         </section>
 
@@ -207,7 +196,20 @@
     </footer>
 </div>
 
-<!-- Bottom nav (src/ui/BottomNav.js): icons only, floating pill; hidden under Reels and the viewer -->
+<!-- Filter tray (src/ui/FilterTray.js): the blogs in a vertical list that rises above the nav's
+     filter button, scrolled with a thumb. Each tap adds or removes a blog (UI.renderFilters);
+     "All blogs" goes back to every blog, Done closes it. -->
+<div id="filterTray" class="filter-tray" role="region" aria-labelledby="filterTrayTitle">
+    <div class="filter-tray-head">
+        <h2 id="filterTrayTitle" class="filter-tray-title">Filter by blog</h2>
+        <button type="button" id="filterDoneBtn" class="filter-tray-done">Done</button>
+    </div>
+    <div id="filterContainer" class="filter-list">
+        <!-- Blogs injected via JS -->
+    </div>
+</div>
+
+<!-- Bottom nav (src/ui/BottomNav.js): icons only, floating pill, the filter last; hidden under Reels and the viewer -->
 <nav id="bottomNav" class="bottom-nav" aria-label="Main">
     <button type="button" data-nav-item="home" class="bottom-nav-item" aria-label="Home" title="Home">
         <i class="fas fa-house" aria-hidden="true"></i>
@@ -221,9 +223,11 @@
     <a href="advertise" data-nav-item="advertise" class="bottom-nav-item" aria-label="Advertise with us" title="Advertise with us">
         <i class="fas fa-bullhorn" aria-hidden="true"></i>
     </a>
-    <!-- Icon and label set by src/ui/ColorScheme.js -->
-    <button type="button" id="themeBtn" data-nav-item="theme" class="bottom-nav-item" aria-label="Switch theme" title="Switch theme">
-        <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+    <!-- Opens the filter tray below (src/ui/FilterTray.js); the badge counts the picked blogs -->
+    <button type="button" id="filterBtn" data-nav-item="filter" class="bottom-nav-item" aria-label="Filter by blog" title="Filter by blog"
+            aria-controls="filterTray" aria-expanded="false">
+        <i class="fas fa-sliders" aria-hidden="true"></i>
+        <span data-filter-count class="filter-count" aria-hidden="true"></span>
     </button>
 </nav>
 

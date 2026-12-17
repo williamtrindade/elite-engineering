@@ -21,7 +21,7 @@ const setup = ({ page = 'home', onSearch } = {}) => {
             <button data-nav-item="reels"></button>
             <button data-nav-item="search"></button>
             <button data-nav-item="advertise"></button>
-            <button data-nav-item="theme"></button>
+            <button data-nav-item="filter"></button>
         </nav></body></html>`);
     const scrolls = [];
     window.scrollTo = options => scrolls.push(options);
@@ -112,12 +112,12 @@ test('home click calls onHome once and scrolls to the top', () => {
 const page = new DOMParser().parseFromString(
     readFileSync(new URL('../../web/index.html', import.meta.url), 'utf8'), 'text/html');
 
-test('home page has the bottom nav with its five items in order', () => {
+test('home page has the bottom nav with its five items in order, the filter last', () => {
     const nav = page.querySelector('#bottomNav');
     assert.ok(nav);
     assert.equal(nav.getAttribute('aria-label'), 'Main');
     const items = [...nav.querySelectorAll('[data-nav-item]')];
-    assert.deepEqual(items.map(el => el.dataset.navItem), ['home', 'reels', 'search', 'advertise', 'theme']);
+    assert.deepEqual(items.map(el => el.dataset.navItem), ['home', 'reels', 'search', 'advertise', 'filter']);
     for (const el of items) {
         assert.ok(el.classList.contains('bottom-nav-item'));
         assert.ok(el.getAttribute('aria-label')?.trim(), `${el.dataset.navItem} aria-label`);
@@ -126,11 +126,12 @@ test('home page has the bottom nav with its five items in order', () => {
     }
 });
 
-test('reels and theme buttons live in the nav, advertise is a link', () => {
+test('reels and filter buttons live in the nav, the theme in the top bar, advertise is a link', () => {
     assert.ok(page.querySelector('#bottomNav #reelsBtn'));
-    assert.ok(page.querySelector('#bottomNav #themeBtn'));
+    assert.ok(page.querySelector('#bottomNav #filterBtn'));
     assert.equal(page.querySelector('header #reelsBtn'), null);
-    assert.equal(page.querySelector('header #themeBtn'), null);
+    assert.ok(page.querySelector('header#topBar #themeBtn'));
+    assert.equal(page.querySelector('#bottomNav #themeBtn'), null);
     const advertise = page.querySelector('[data-nav-item="advertise"]');
     assert.equal(advertise.tagName, 'A');
     assert.equal(advertise.getAttribute('href'), 'advertise');
@@ -143,18 +144,26 @@ test('back-to-top button is gone and the search bar holds input and close button
     assert.ok(bar.querySelector('#closeSearchBtn'));
 });
 
-test('the sticky top bar holds the EE mark, the company logos and the search field', () => {
+test('the sticky top bar holds only the wordmark, the theme button and the search field', () => {
     const top = page.querySelector('header#topBar');
     assert.ok(top.classList.contains('top-bar'));
-    // The full name stays in the h1 for screen readers and crawlers; EE is what shows
+    // The full description stays in the h1 for screen readers and crawlers; the wordmark is what shows
     const h1 = top.querySelector('h1');
-    assert.match(h1.textContent, /Elite Engineering/);
-    assert.equal(h1.querySelector('[aria-hidden="true"]').textContent.trim(), 'EE');
-    // Logos scroll sideways on every screen: no md: wrap override
-    const filters = top.querySelector('#filterContainer');
-    assert.ok(filters.classList.contains('overflow-x-auto'));
-    assert.ok(![...filters.classList].some(c => c.startsWith('md:')));
+    assert.match(h1.textContent, /best engineering articles/);
+    assert.equal(h1.querySelector('[aria-hidden="true"]').textContent.trim(), 'Elite Engineering');
+    assert.equal(top.querySelector('#filterContainer'), null);
     assert.ok(top.querySelector('#searchBar'));
+});
+
+test('the filter tray holds the blogs in a vertical list, scrolled with a finger', () => {
+    const tray = page.querySelector('#filterTray');
+    assert.ok(tray);
+    assert.equal(page.querySelector('#filterBtn').getAttribute('aria-controls'), 'filterTray');
+    const list = tray.querySelector('#filterContainer');
+    assert.ok(list.classList.contains('filter-list'));
+    // No sideways row any more: no arrows, nothing for filterScroll.js
+    assert.equal(tray.querySelector('.filter-arrow'), null);
+    assert.ok(tray.querySelector('#filterDoneBtn'));
 });
 
 test('closing search with focus inside hands focus back to the nav search button', () => {

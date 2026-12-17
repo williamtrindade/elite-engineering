@@ -15,8 +15,8 @@ import { ReelsUI } from './ui/ReelsUI.js';
 import { ArticleViewer } from './ui/ArticleViewer.js';
 import { parseReelParam, parseSearchParam } from './ui/ShareLink.js';
 import { followNavHash, initBottomNav } from './ui/BottomNav.js';
+import { initFilterTray } from './ui/FilterTray.js';
 import { initColorScheme } from './ui/ColorScheme.js';
-import { initFilterScroll } from './ui/filterScroll.js';
 
 const viewer = new ArticleViewer();
 const ui = new UI(viewer);
@@ -123,6 +123,9 @@ function closeOverlays() {
     reels.close();
 }
 
+// Declared before the nav: its Home and Search close the tray
+let filterTray;
+
 const bottomNav = initBottomNav(nav, {
     searchBar: document.getElementById('searchBar'),
     searchInput: ui.DOM.searchInput,
@@ -130,6 +133,7 @@ const bottomNav = initBottomNav(nav, {
     onHome: () => {
         closeOverlays();
         bottomNav.closeSearch();
+        filterTray.close();
         clearSearch();
         state.selectedCompanies = [];
         state.activeTopic = null;
@@ -137,8 +141,20 @@ const bottomNav = initBottomNav(nav, {
         ui.renderFilters();
         ui.renderArticles();
     },
-    onSearch: closeOverlays,
+    onSearch: () => {
+        closeOverlays();
+        filterTray.close();
+    },
     page: 'home'
+});
+
+// The filter tray picks blogs for the feed, so it closes what covers the feed first
+filterTray = initFilterTray(document.getElementById('filterBtn'), document.getElementById('filterTray'), {
+    doneBtn: document.getElementById('filterDoneBtn'),
+    onOpen: () => {
+        closeOverlays();
+        bottomNav.closeSearch();
+    }
 });
 
 /**
@@ -148,12 +164,8 @@ ui.DOM.reelsBtn.addEventListener('click', () => {
     if (reels.isOpen) return;
     viewer.close();
     bottomNav.closeSearch();
+    filterTray.close();
     reels.open();
 });
 
 initColorScheme(document.getElementById('themeBtn'));
-initFilterScroll(ui.DOM.filterContainer, {
-    strip: document.getElementById('filterStrip'),
-    prevBtn: document.getElementById('filterPrevBtn'),
-    nextBtn: document.getElementById('filterNextBtn')
-});

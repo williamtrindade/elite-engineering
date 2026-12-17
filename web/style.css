@@ -84,62 +84,6 @@ body::before {
     background: transparent;
     border: 1px solid var(--hairline);
 }
-/* Logo row arrows (filterScroll.js): mouse only, since touch and trackpads swipe the row. The
-   row's edge fades where there's more to scroll (a mask, not a filter: the logos have their own). */
-.filter-arrow {
-    display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-    .filter-arrow {
-        position: absolute;
-        top: 50%;
-        z-index: 1;
-        width: 2rem;
-        height: 2rem;
-        border-radius: 9999px;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.75rem;
-        color: #f8fafc;
-        background: var(--surface);
-        border: 1px solid var(--hairline);
-        transform: translateY(-50%);
-        cursor: pointer;
-        transition: background 0.2s ease;
-    }
-    .filter-arrow:hover {
-        background: #232326;
-    }
-    /* Grab to drag the row; the logos too (they're still a click when the mouse doesn't move) */
-    .filter-scroll,
-    .filter-scroll .company-filter {
-        cursor: grab;
-    }
-    .filter-scroll.is-dragging,
-    .filter-scroll.is-dragging .company-filter {
-        cursor: grabbing;
-        user-select: none;
-    }
-    .filter-arrow-prev { left: 0; }
-    .filter-arrow-next { right: 0; }
-    .filter-strip.can-scroll-start .filter-arrow-prev,
-    .filter-strip.can-scroll-end .filter-arrow-next {
-        display: flex;
-    }
-    .filter-strip.can-scroll-end .filter-scroll {
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent);
-        mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent);
-    }
-    .filter-strip.can-scroll-start .filter-scroll {
-        -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem);
-        mask-image: linear-gradient(to right, transparent, #000 4rem);
-    }
-    .filter-strip.can-scroll-start.can-scroll-end .filter-scroll {
-        -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
-        mask-image: linear-gradient(to right, transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
-    }
-}
-
 /* renderInBatches.js: the invisible marker after the last card spans the row, taking no cell */
 [data-batch-sentinel] {
     grid-column: 1 / -1;
@@ -182,48 +126,6 @@ body::before {
     background: rgba(0, 0, 0, 0.4);
     border-color: rgba(99, 102, 241, 0.5);
     box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-}
-
-/* Mobile: single row that scrolls sideways; scrollbar hidden */
-.filter-scroll {
-    /* Room for the first and last logo to grow (scale 1.1 on hover/active) without being clipped */
-    padding-inline: 0.375rem;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-}
-.filter-scroll::-webkit-scrollbar {
-    display: none;
-}
-
-/* Size here, not in Tailwind classes: the buttons are built in JS (UI.renderFilters), and when the
-   Tailwind CDN didn't generate a class in time Safari drew the logos at their file size (256px) */
-.company-filter {
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    filter: grayscale(100%) opacity(0.6);
-}
-.company-filter img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-/* Only on real pointers: iOS Safari keeps :hover stuck on the last tapped element */
-@media (hover: hover) {
-    .company-filter:hover {
-        filter: grayscale(0%) opacity(1);
-        opacity: 1;
-        transform: scale(1.1);
-    }
-}
-.company-filter.active {
-    filter: grayscale(0%) opacity(1);
-
 }
 
 /* Article cover (ArticleMedia.js): brand placeholder underneath, image fades in on top */
@@ -844,7 +746,48 @@ body.viewer-open {
     border-bottom: 1px solid var(--hairline);
 }
 .top-bar-row {
-    min-height: 4rem;
+    min-height: 3.5rem;
+}
+
+/* The top bar is three columns: an empty one, the wordmark centered, the theme button at the end */
+.top-bar-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+}
+.top-bar-row > .top-bar-btn {
+    grid-column: 3;
+    justify-self: end;
+}
+.wordmark {
+    grid-column: 2;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+}
+.top-bar-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-right: -0.5rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.top-bar-btn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+}
+[data-theme="light"] .top-bar-btn:hover {
+    background: rgba(15, 23, 42, 0.05);
+}
+.top-bar-btn:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
 }
 
 /* Search (BottomNav.js): hidden until the nav's Search, then it grows from the center of the
@@ -955,27 +898,9 @@ body.nav-searching .top-bar-row {
     outline-color: color-mix(in srgb, var(--accent, rgb(79 70 229)) 75%, black);
 }
 
-/* Unselected company logos fade less: on white, grayscale at half opacity is barely visible */
-[data-theme="light"] .company-filter.opacity-50 {
-    opacity: 0.8;
-}
-
-/* White logos would vanish on white: show them dark (Company.whiteLogo).
-   In the filter row the class is on the button, so invert joins its grayscale in a single
-   filter: iOS Safari draws only part of an image whose filter is nested inside another filter. */
+/* White logos would vanish on white: show them dark (Company.whiteLogo) */
 [data-theme="light"] img.logo-white {
     filter: invert(1);
-}
-[data-theme="light"] .company-filter.logo-white {
-    filter: invert(1) grayscale(100%) opacity(0.6);
-}
-[data-theme="light"] .company-filter.logo-white.active {
-    filter: invert(1);
-}
-@media (hover: hover) {
-    [data-theme="light"] .company-filter.logo-white:hover {
-        filter: invert(1);
-    }
 }
 
 [data-theme="light"] .loader {
@@ -998,12 +923,6 @@ body.nav-searching .top-bar-row {
 }
 [data-theme="light"] body.reels-open .bottom-nav-item.is-active {
     background: rgba(255, 255, 255, 0.1);
-}
-[data-theme="light"] .filter-arrow {
-    color: #0f172a;
-}
-[data-theme="light"] .filter-arrow:hover {
-    background: #f1f1ef;
 }
 @media (hover: hover) {
     [data-theme="light"] .bottom-nav-item:hover:not(:disabled, .is-active) {
@@ -1085,30 +1004,42 @@ body.nav-searching .top-bar-row {
     color: var(--text);
 }
 
-/* Briefing: the day is the headline */
+/* Briefing: greeting, date and what's new in one line of normal size, the greeting brighter */
 .briefing {
-    padding: 0.5rem 0 2rem;
+    padding: 0.25rem 0 1.5rem;
 }
-.briefing-date {
-    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
-    font-weight: 900;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    color: var(--text);
-    text-wrap: balance;
-}
-.briefing-summary {
-    margin-top: 0.875rem;
-    max-width: 32em;
-    font-size: 1.125rem;
+.briefing-line {
+    font-size: 1rem;
+    font-weight: 400;
     line-height: 1.5;
     color: var(--muted);
+    /* One line: a long count ends in "…" instead of wrapping */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.briefing-greeting {
+    font-weight: 700;
+    color: var(--text);
+}
+.briefing-sep {
+    white-space: pre;
+}
+@media (max-width: 639px) {
+    .briefing-when {
+        display: none;
+    }
+}
+@media (min-width: 640px) {
+    .briefing-line {
+        font-size: 1.0625rem;
+    }
 }
 .briefing-faces {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    margin-top: 1.25rem;
+    margin-top: 0.75rem;
     padding-left: 0.5rem;
 }
 .briefing-face {
@@ -1205,7 +1136,7 @@ body.nav-searching .top-bar-row {
 /* Tabs stay under the top bar while the feed scrolls */
 .feed-tabs {
     position: sticky;
-    top: calc(4rem + env(safe-area-inset-top));
+    top: calc(3.5rem + env(safe-area-inset-top));
     z-index: 20;
     display: flex;
     gap: 1.75rem;
@@ -1642,39 +1573,184 @@ button.post-author:hover {
     outline-offset: 2px;
 }
 
-/* "All" at the start of the logo row (UI.renderFilters): back to every blog */
-.filter-all {
-    flex-shrink: 0;
-    align-self: center;
-    padding: 0.3rem 0.8rem;
-    border-radius: 9999px;
+/* Filter tray (FilterTray.js): a vertical list of blogs rising from the nav's filter button, the
+   last item, so it sits where the thumb already is. Phones: above the button's end of the bar.
+   Wider screens: its right edge lines up with the centered pill's (5 × 3rem items, 4 × 0.25rem
+   gaps, 2 × 0.375rem padding, 2px border = 16.75rem + 2px wide). */
+.filter-tray {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(var(--nav-space) + 0.25rem);
+    z-index: 59;
+    width: min(17rem, calc(100% - 2rem));
+    display: flex;
+    flex-direction: column;
+    max-height: min(30rem, calc(100dvh - var(--nav-space) - 6rem));
+    padding: 0.75rem 0.5rem 0.5rem;
+    border-radius: 1.25rem;
+    background: var(--surface);
     border: 1px solid var(--hairline);
-    font-size: 0.8125rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(0.75rem);
+    transform-origin: bottom right;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+@media (min-width: 768px) {
+    .filter-tray {
+        right: calc(50% - 8.375rem - 1px);
+    }
+}
+body.filter-open .filter-tray {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.filter-tray-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.5rem 0.5rem;
+}
+.filter-tray-title {
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--muted);
-    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
-.filter-all:hover {
+.filter-tray-done {
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    font-weight: 700;
     color: var(--text);
-    border-color: var(--muted);
 }
-.filter-all.is-active {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
-}
-.filter-all:focus-visible {
+.filter-tray-done:focus-visible {
     outline: 2px solid var(--signal);
     outline-offset: 2px;
 }
+/* The list scrolls on its own; reaching its end doesn't scroll the page under it */
+.filter-list {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+/* One blog per row, tall enough for a thumb (44px, Apple's minimum target) */
+.filter-row {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.625rem;
+    text-align: left;
+    color: var(--muted);
+    -webkit-tap-highlight-color: transparent;
+}
+.filter-row:hover {
+    color: var(--text);
+}
+.filter-row:active {
+    background: rgba(255, 255, 255, 0.06);
+}
+[data-theme="light"] .filter-row:active {
+    background: rgba(15, 23, 42, 0.05);
+}
+.filter-row:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+}
+/* Size in CSS, not Tailwind classes: rows are built in JS, and a class the Tailwind CDN didn't
+   generate in time made Safari draw logos at their file size (256px) */
+.filter-row-logo {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: grayscale(100%) opacity(0.55);
+    transition: filter 0.15s ease;
+}
+.filter-row-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: var(--text);
+}
+.filter-row-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+.filter-row-check {
+    font-size: 0.8125rem;
+    color: var(--signal);
+    visibility: hidden;
+}
+.filter-row.is-active {
+    color: var(--text);
+}
+.filter-row.is-active .filter-row-name {
+    font-weight: 700;
+}
+.filter-row.is-active .filter-row-check {
+    visibility: visible;
+}
+.filter-row.is-active .filter-row-logo,
+.filter-row:hover .filter-row-logo {
+    filter: none;
+}
+/* White logos: the invert joins the grayscale in the image's one filter */
+[data-theme="light"] .filter-row-logo.logo-white {
+    filter: invert(1) grayscale(100%) opacity(0.55);
+}
+[data-theme="light"] .filter-row.is-active .filter-row-logo.logo-white,
+[data-theme="light"] .filter-row:hover .filter-row-logo.logo-white {
+    filter: invert(1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .filter-tray, body.filter-open .filter-tray { transition: none; }
+}
 
-/* Phones: smaller logos sit closer, so more fit before the row scrolls */
-@media (max-width: 639px) {
-    #filterContainer {
-        gap: 0.75rem;
-    }
-    .company-filter {
-        width: 1.5rem;
-        height: 1.5rem;
-    }
+/* The filter only acts on the home feed, so it leaves the nav over Reels and the viewer */
+body:is(.reels-open, .viewer-open) #filterBtn {
+    display: none;
+}
+
+/* The filter button: open like an active item, and a count of the picked blogs */
+.bottom-nav-item {
+    position: relative;
+}
+.bottom-nav-item.is-open {
+    background: rgba(255, 255, 255, 0.1);
+}
+[data-theme="light"] .bottom-nav-item.is-open {
+    background: rgba(15, 23, 42, 0.07);
+}
+.filter-count {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.3rem;
+    border-radius: 9999px;
+    background: var(--signal);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-align: center;
+}
+.filter-count:empty {
+    display: none;
 }

@@ -1,4 +1,5 @@
-// Floating bottom navigation bar: marks the active item and opens the search field at the top
+// Floating bottom navigation bar: marks the active item and opens the search field at the top.
+// Its last item, the filter, is a toggle with its own module (FilterTray.js).
 const HASHES = { '#reels': 'reels', '#search': 'search' };
 
 export function parseNavHash(hash) {

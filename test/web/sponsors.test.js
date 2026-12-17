@@ -40,14 +40,16 @@ test('every sponsor has what the cards need', () => {
 test('advertise.html has the bottom nav, linking back to the home page', () => {
     const nav = advertise.querySelector('#bottomNav');
     const items = [...nav.querySelectorAll('[data-nav-item]')];
-    assert.deepEqual(items.map(el => el.dataset.navItem), ['home', 'reels', 'search', 'advertise', 'theme']);
+    // No filter: there's no feed on this page
+    assert.deepEqual(items.map(el => el.dataset.navItem), ['home', 'reels', 'search', 'advertise']);
 
     const href = name => nav.querySelector(`a[data-nav-item="${name}"]`)?.getAttribute('href');
     assert.equal(href('home'), './');
     assert.equal(href('reels'), './#reels');
     assert.equal(href('search'), './#search');
     assert.equal(nav.querySelector('[data-nav-item="advertise"]').getAttribute('aria-current'), 'page');
-    assert.equal(nav.querySelector('[data-nav-item="theme"]').tagName, 'BUTTON');
-    assert.equal(nav.querySelector('[data-nav-item="theme"]').id, 'themeBtn');
+    // The theme lives in the top bar, as on the home page
+    assert.equal(advertise.querySelector('header #themeBtn').tagName, 'BUTTON');
+    assert.equal(nav.querySelector('#themeBtn'), null);
     assert.ok(advertise.querySelector('script[type="module"]'));
 });
