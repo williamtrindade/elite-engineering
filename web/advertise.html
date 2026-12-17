@@ -2,11 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Advertise on Elite Engineering: Reach Engineers Who Read Top Tech Blogs</title>
     <meta name="description" content="Sponsor Elite Engineering and reach software engineers who follow the engineering blogs of Meta, Netflix, Google, Cloudflare, OpenAI and more. Native, clearly labeled, no tracking.">
     <link rel="canonical" href="https://elite-engineering.pages.dev/advertise">
-    <meta name="theme-color" content="#0f172a">
+    <!-- Browser bar and installed app's status bar: the page background of each theme -->
+    <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+
+    <!-- Installable app: Chrome/Android/desktop read the manifest; iOS "Add to Home Screen" reads
+         the apple-* tags (test/web/pwa.test.js checks both pages) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Elite Eng">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Elite Engineering">
