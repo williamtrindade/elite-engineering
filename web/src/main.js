@@ -13,8 +13,9 @@ import { AppController } from './ui/AppController.js';
 import { ReelsUI } from './ui/ReelsUI.js';
 import { ArticleViewer } from './ui/ArticleViewer.js';
 import { parseReelParam, parseSearchParam } from './ui/ShareLink.js';
-import { initBackToTop } from './ui/BackToTop.js';
+import { followNavHash, initBottomNav } from './ui/BottomNav.js';
 import { initColorScheme } from './ui/ColorScheme.js';
+import { initFilterScroll } from './ui/filterScroll.js';
 
 const viewer = new ArticleViewer();
 const ui = new UI(viewer);
@@ -38,6 +39,7 @@ async function initApp() {
     await appController.fetchAllData();
 
     openSharedReel();
+    openNavHash();
 }
 
 /**
@@ -57,6 +59,16 @@ function openSharedReel() {
         url.searchParams.delete('reel');
         history.replaceState(null, '', url);
     }
+}
+
+// ./#reels and ./#search from the advertise page's nav (see followNavHash)
+function openNavHash() {
+    const followed = followNavHash(window.location.hash, {
+        canOpenReels: !ui.DOM.reelsBtn.disabled,
+        openReels: () => reels.open(),
+        openSearch: () => nav.querySelector('[data-nav-item="search"]').click()
+    });
+    if (followed) history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
 // Start
@@ -86,18 +98,58 @@ ui.DOM.searchInput.addEventListener('input', (e) => {
 /**
  * Clear Search
  */
-ui.DOM.clearSearchBtn.addEventListener('click', () => {
+function clearSearch() {
     clearTimeout(searchTimer);
     ui.DOM.searchInput.value = '';
     state.searchQuery = '';
     ui.DOM.clearSearchBtn.classList.add('hidden');
+}
+
+ui.DOM.clearSearchBtn.addEventListener('click', () => {
+    clearSearch();
     ui.renderArticles();
 });
 
 /**
- * Reels Mode
+ * Bottom nav: it stays up over Reels and the viewer, so Home and Search close them first.
+ * Home goes back to the unfiltered home view (renderFilters also resets the accent color).
  */
-ui.DOM.reelsBtn.addEventListener('click', () => reels.open());
+const nav = document.getElementById('bottomNav');
 
-initBackToTop(document.getElementById('backToTopBtn'));
+function closeOverlays() {
+    viewer.close();
+    reels.close();
+}
+
+const bottomNav = initBottomNav(nav, {
+    searchBar: document.getElementById('searchBar'),
+    searchInput: ui.DOM.searchInput,
+    closeSearchBtn: document.getElementById('closeSearchBtn'),
+    onHome: () => {
+        closeOverlays();
+        bottomNav.closeSearch();
+        clearSearch();
+        state.activeFilter = null;
+        ui.renderFilters();
+        ui.renderArticles();
+    },
+    onSearch: closeOverlays,
+    page: 'home'
+});
+
+/**
+ * Reels Mode. Already in Reels, the button does nothing (it's the current place, as in Instagram)
+ */
+ui.DOM.reelsBtn.addEventListener('click', () => {
+    if (reels.isOpen) return;
+    viewer.close();
+    bottomNav.closeSearch();
+    reels.open();
+});
+
 initColorScheme(document.getElementById('themeBtn'));
+initFilterScroll(ui.DOM.filterContainer, {
+    strip: document.getElementById('filterStrip'),
+    prevBtn: document.getElementById('filterPrevBtn'),
+    nextBtn: document.getElementById('filterNextBtn')
+});

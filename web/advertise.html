@@ -40,13 +40,7 @@
 
 <!-- The contact links (data-advertise-contact) must match ADVERTISE_CONTACT in data/sponsors.js;
      test/web/sponsors.test.js checks it. -->
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-
-    <nav class="mb-12">
-        <a href="./" class="text-sm text-gray-400 hover:text-white transition-colors">
-            <i class="fas fa-arrow-left mr-1"></i> Back to Elite Engineering
-        </a>
-    </nav>
+<div class="page-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
 
     <header class="text-center mb-16">
         <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4 title-gradient">
@@ -127,5 +121,29 @@
     </main>
 </div>
 
+<!-- Bottom nav: same as the home page's; Reels and Search open there (src/main.js, openNavHash) -->
+<nav id="bottomNav" class="bottom-nav" aria-label="Main">
+    <a href="./" data-nav-item="home" class="bottom-nav-item" aria-label="Home" title="Home">
+        <i class="fas fa-house" aria-hidden="true"></i>
+    </a>
+    <a href="./#reels" data-nav-item="reels" class="bottom-nav-item" aria-label="Reels" title="Reels">
+        <i class="fas fa-film" aria-hidden="true"></i>
+    </a>
+    <a href="./#search" data-nav-item="search" class="bottom-nav-item" aria-label="Search" title="Search">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+    </a>
+    <a href="advertise" data-nav-item="advertise" class="bottom-nav-item is-active" aria-current="page" aria-label="Advertise with us" title="Advertise with us">
+        <i class="fas fa-bullhorn" aria-hidden="true"></i>
+    </a>
+    <!-- Icon and label set by src/ui/ColorScheme.js -->
+    <button type="button" id="themeBtn" data-nav-item="theme" class="bottom-nav-item" aria-label="Switch theme" title="Switch theme">
+        <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+    </button>
+</nav>
+
+<script type="module">
+    import { initColorScheme } from './src/ui/ColorScheme.js';
+    initColorScheme(document.getElementById('themeBtn'));
+</script>
 </body>
 </html>

@@ -36,3 +36,18 @@ test('every sponsor has what the cards need', () => {
         assert.ok(sponsor.placements?.every(p => ['grid', 'reels'].includes(p)), `${sponsor.id}: placements`);
     }
 });
+
+test('advertise.html has the bottom nav, linking back to the home page', () => {
+    const nav = advertise.querySelector('#bottomNav');
+    const items = [...nav.querySelectorAll('[data-nav-item]')];
+    assert.deepEqual(items.map(el => el.dataset.navItem), ['home', 'reels', 'search', 'advertise', 'theme']);
+
+    const href = name => nav.querySelector(`a[data-nav-item="${name}"]`)?.getAttribute('href');
+    assert.equal(href('home'), './');
+    assert.equal(href('reels'), './#reels');
+    assert.equal(href('search'), './#search');
+    assert.equal(nav.querySelector('[data-nav-item="advertise"]').getAttribute('aria-current'), 'page');
+    assert.equal(nav.querySelector('[data-nav-item="theme"]').tagName, 'BUTTON');
+    assert.equal(nav.querySelector('[data-nav-item="theme"]').id, 'themeBtn');
+    assert.ok(advertise.querySelector('script[type="module"]'));
+});

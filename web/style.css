@@ -70,6 +70,68 @@ body {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
+/* Logo row arrows (filterScroll.js): mouse only, since touch and trackpads swipe the row. The
+   row's edge fades where there's more to scroll (a mask, not a filter: the logos have their own). */
+.filter-arrow {
+    display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    .filter-arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 1;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #f8fafc;
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        transform: translateY(-50%);
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+    .filter-arrow:hover {
+        background: rgba(51, 65, 85, 0.95);
+    }
+    /* Grab to drag the row; the logos too (they're still a click when the mouse doesn't move) */
+    .filter-scroll,
+    .filter-scroll .company-filter {
+        cursor: grab;
+    }
+    .filter-scroll.is-dragging,
+    .filter-scroll.is-dragging .company-filter {
+        cursor: grabbing;
+        user-select: none;
+    }
+    .filter-arrow-prev { left: 0; }
+    .filter-arrow-next { right: 0; }
+    .filter-strip.can-scroll-start .filter-arrow-prev,
+    .filter-strip.can-scroll-end .filter-arrow-next {
+        display: flex;
+    }
+    .filter-strip.can-scroll-end .filter-scroll {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent);
+    }
+    .filter-strip.can-scroll-start .filter-scroll {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem);
+        mask-image: linear-gradient(to right, transparent, #000 4rem);
+    }
+    .filter-strip.can-scroll-start.can-scroll-end .filter-scroll {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+    }
+}
+
+/* renderInBatches.js: the invisible marker after the last card spans the row, taking no cell */
+[data-batch-sentinel] {
+    grid-column: 1 / -1;
+    height: 1px;
+}
 #articlesGrid > .article-card {
     content-visibility: auto;
     contain-intrinsic-size: auto 460px;
@@ -100,6 +162,8 @@ body {
 
 /* Mobile: single row that scrolls sideways; scrollbar hidden */
 .filter-scroll {
+    /* Room for the first and last logo to grow (scale 1.1 on hover/active) without being clipped */
+    padding-inline: 0.375rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
@@ -285,7 +349,7 @@ body.reels-open {
     bottom: 0;
     right: 4.75rem; /* Room for the actions column */
     max-width: 44rem;
-    padding: 0 1rem max(1.5rem, env(safe-area-inset-bottom));
+    padding: 0 1rem calc(var(--nav-space) + 1rem);
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 .reels-excerpt {
@@ -315,7 +379,7 @@ body.reels-open {
 .reels-actions {
     position: absolute;
     right: 0.5rem;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    bottom: calc(var(--nav-space) + 1rem);
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
@@ -359,14 +423,14 @@ body.reels-open {
 
 @media (min-width: 768px) {
     .reels-info {
-        padding: 0 2.5rem 2.5rem;
+        padding: 0 2.5rem calc(var(--nav-space) + 1.5rem);
     }
     .reels-excerpt {
         font-size: 1rem;
     }
     .reels-actions {
         right: 1.5rem;
-        bottom: 2.5rem;
+        bottom: calc(var(--nav-space) + 1.5rem);
     }
 }
 
@@ -511,9 +575,6 @@ body.viewer-open {
     align-items: center;
     justify-content: center;
     background: inherit;
-}
-body.viewer-open .back-to-top {
-    display: none;
 }
 
 /* Over Reels (ArticleViewer.openOverReel): above Reels, see-through while the post loads so the
@@ -673,45 +734,131 @@ body.viewer-open .back-to-top {
     .card-corner { transition: none; }
 }
 
-/* Back to top (BackToTop.js): below the Reels overlay (z-index 50) and hidden while it's open */
-.back-to-top {
+/* Bottom nav (BottomNav.js): a floating glass pill, icons only. Always on screen, like
+   Instagram's: above Reels (50) and the viewer (45, 55 over Reels), which keep --nav-space
+   free at the bottom so it covers none of their content. Only backdrop-filter here: a CSS
+   filter on it or inside it would clip on iOS Safari. */
+:root {
+    /* 3rem items + 0.75rem padding + 2px border, plus the 1rem gap under the bar */
+    --nav-space: calc(4.75rem + 2px + env(safe-area-inset-bottom));
+}
+.bottom-nav {
     position: fixed;
-    right: 1.25rem;
-    bottom: calc(1.25rem + env(safe-area-inset-bottom));
-    z-index: 40;
+    left: 50%;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.bottom-nav-item {
     width: 3rem;
     height: 3rem;
     border-radius: 9999px;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 1.125rem;
     color: #f8fafc;
     cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(0.75rem);
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
-.back-to-top.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
+@media (hover: hover) {
+    .bottom-nav-item:hover:not(:disabled, .is-active) {
+        background: rgba(255, 255, 255, 0.08);
+    }
 }
-.back-to-top:hover {
-    background: color-mix(in srgb, var(--accent, rgb(99 102 241)) 35%, rgba(255, 255, 255, 0.08));
+.bottom-nav-item.is-active {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-.back-to-top:focus-visible {
+.bottom-nav-item:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--accent, rgb(129 140 248)) 70%, white);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
-body.reels-open .back-to-top {
+.bottom-nav-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+/* Phones: the pill spans the width (1rem from each edge), items spread evenly, as on iOS */
+@media not all and (min-width: 768px) {
+    .bottom-nav {
+        left: 1rem;
+        right: 1rem;
+        transform: none;
+        justify-content: space-between;
+    }
+    .bottom-nav-item {
+        flex: 1;
+        max-width: 4.5rem;
+    }
+}
+/* Room at the bottom so nothing ends up under the bar */
+.page-content {
+    padding-bottom: calc(var(--nav-space) + 1rem);
+}
+.viewer-body {
+    margin-bottom: var(--nav-space);
+}
+
+/* Top bar: sticky strip with the EE mark and the company logos. Below the bottom nav (40) and the
+   overlays. The blur sits on ::before, not on the header: the logos have their own filter
+   (grayscale), and iOS Safari clips a filter nested inside another one. */
+.top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding-top: env(safe-area-inset-top);
+}
+.top-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.top-bar-row {
+    min-height: 4rem;
+}
+
+/* Search (BottomNav.js): hidden until the nav's Search, then it grows from the center of the
+   top bar and covers it */
+.search-field {
     display: none;
+    position: absolute;
+    top: calc(50% + env(safe-area-inset-top) / 2);
+    left: 50%;
+    width: min(40rem, calc(100% - 2rem));
+    transform: translate(-50%, -50%);
 }
-@media (min-width: 768px) {
-    .back-to-top { right: 2rem; bottom: 2rem; }
+body.nav-searching .search-field {
+    display: flex;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.35);
+    animation: search-expand 0.25s ease;
+}
+/* The strip's own content steps back while the field covers it */
+body.nav-searching .top-bar-row {
+    visibility: hidden;
+}
+@keyframes search-expand {
+    from { transform: translate(-50%, -50%) scaleX(0.3); opacity: 0; }
+    to { transform: translate(-50%, -50%); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .back-to-top { transition: none; transform: none; }
+    .bottom-nav-item { transition: none; }
+    body.nav-searching .search-field { animation: none; }
 }
 
 /* Sponsored slots (SponsorCard.js): same shape as articles, always labeled */
@@ -804,7 +951,7 @@ body.reels-open .back-to-top {
     box-shadow: 0 12px 40px rgba(15, 23, 42, 0.14);
 }
 [data-theme="light"] .featured-card:focus-visible,
-[data-theme="light"] .back-to-top:focus-visible {
+[data-theme="light"] .bottom-nav-item:focus-visible {
     outline-color: color-mix(in srgb, var(--accent, rgb(79 70 229)) 75%, black);
 }
 
@@ -838,11 +985,48 @@ body.reels-open .back-to-top {
     border-color: rgba(15, 23, 42, 0.1);
     border-top-color: #4f46e5;
 }
-[data-theme="light"] .back-to-top {
+[data-theme="light"] .bottom-nav,
+[data-theme="light"] body.nav-searching .search-field {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.6) 100%);
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .bottom-nav-item {
     color: #0f172a;
 }
-[data-theme="light"] .back-to-top:hover {
-    background: color-mix(in srgb, var(--accent, rgb(99 102 241)) 18%, rgba(255, 255, 255, 0.9));
+/* Reels is dark in both themes, so the nav keeps its dark glass over it */
+[data-theme="light"] body.reels-open .bottom-nav {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(15, 23, 42, 0.45);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+[data-theme="light"] body.reels-open .bottom-nav-item {
+    color: #f8fafc;
+}
+[data-theme="light"] body.reels-open .bottom-nav-item.is-active {
+    background: rgba(255, 255, 255, 0.14);
+}
+[data-theme="light"] .filter-arrow {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(15, 23, 42, 0.1);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+[data-theme="light"] .filter-arrow:hover {
+    background: #ffffff;
+}
+[data-theme="light"] .top-bar::before {
+    background: rgba(255, 255, 255, 0.7);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+@media (hover: hover) {
+    [data-theme="light"] .bottom-nav-item:hover:not(:disabled, .is-active) {
+        background: rgba(15, 23, 42, 0.05);
+    }
+}
+[data-theme="light"] .bottom-nav-item.is-active {
+    background: rgba(15, 23, 42, 0.08);
+    box-shadow: none;
 }
 [data-theme="light"] .sponsor-badge:not(:is(.featured-card, .reels-overlay, .article-media) *) {
     color: #92400e;

@@ -31,10 +31,12 @@ Open **http://localhost:8788**.
 
 ![generalArchitecture.svg](docs/diag/generalArchitecture.svg)
 
-- **`web/`**: front end in plain HTML, CSS and ES modules, with no build step. It parses the feeds in the browser and caches the articles in `localStorage` for **12 h**. It waits for the feeds for at most **3 s** and then shows what arrived: a slower feed is left out of that visit, keeps loading in the background, and shows up on the next one from the cache. The page never reorders itself after it shows. A shared Reels link (`?reel=`) waits for every feed instead, since the article may be in a slow one. It gives up on a feed the API doesn't answer within **10 s**.
+- **`web/`**: front end in plain HTML, CSS and ES modules, with no build step. It parses the feeds in the browser and caches the articles in `localStorage` for **12 h**. It waits for the feeds for at most **3 s** and then shows what arrived: a slower feed is left out of that visit, keeps loading in the background, and shows up on the next one from the cache. The page never reorders itself after it shows. The grid is built 24 cards at a time, adding the next batch as you scroll near the end (`web/src/ui/renderInBatches.js`): building all ~600 at once froze phones for seconds on every load, filter and search. A shared Reels link (`?reel=`) waits for every feed instead, since the article may be in a slow one. It gives up on a feed the API doesn't answer within **10 s**.
 - **`api/`**: fetches the feeds for the browser, because blogs block cross-origin requests. It only serves feeds listed in `web/data/companies.js`, caches them for **30 min**, accepts only the site's origins, and allows **120 requests/min per IP** (an uncached page load makes one per feed). A blog that doesn't answer within **8 s** gets a `502`, so it can't hold the request. It runs on Cloudflare Workers in production and on Node locally.
 - **Reading inside the site:** posts from the 9 blogs that allow iframes (Cloudflare, Slack, Spotify, Shopify, IBM, Yelp, Canva, Grab, Zalando) open in a panel over the page, with an "Original" button; the rest open in a new tab ([details](#reading-inside-the-site)).
-- **Light and dark theme:** it follows the system until the reader picks one with the ☀️/🌙 button; the choice is kept in `localStorage` ([details](#light-and-dark-theme)).
+- **Top bar:** a sticky glass strip with the EE mark and the company logos, which scroll sideways on every screen; on desktop the mouse wheel scrolls them sideways (no Shift), they can be dragged with the mouse (grab cursor), and round arrows at the edges show there's more (`web/src/ui/filterScroll.js`).
+- **Bottom nav:** a floating glass pill, icons only, on the home and advertise pages: Home (back to the top, clears search and filter), Reels, Search, Advertise and the theme. Search expands the search field centered over the top bar, on every screen; ✕ or Esc folds it back and the query stays applied. Like Instagram's, it stays on screen over Reels (with Reels marked) and the article viewer, which leave room for it at the bottom; Home and Search close them first. From the advertise page, Reels and Search link to `./#reels` and `./#search`, which open them on arrival (`web/src/ui/BottomNav.js`); on iPhone the search opens there without raising the keyboard, since Safari only does that on a tap.
+- **Light and dark theme:** it follows the system until the reader picks one with the ☀️/🌙 button in the bottom nav; the choice is kept in `localStorage` ([details](#light-and-dark-theme)).
 - **Images** are not proxied: the browser downloads them straight from each blog ([details](#article-images)).
 
 ## Project structure
@@ -61,7 +63,7 @@ web/
     core/             Article, Company, Feed, filterArticles, pickFeatured, sponsorSlots, LoadArticles
     ports.js          interfaces: FeedGateway, KeyValueStore
     adapters/         API client, feed parser, localStorage cache
-    ui/               grid, Featured section, sponsor cards, Reels, article viewer and its motion, share links, light/dark theme, screen state
+    ui/               grid, Featured section, sponsor cards, Reels, bottom nav, article viewer and its motion, share links, light/dark theme, screen state
     main.js           wires adapters into the core
 test/                 api/, web/, architecture.test.js
 docs/                 diagrams (docs/diag) and design notes (docs/superpowers/specs)
@@ -136,7 +138,7 @@ npm test
 | `test/api/adapters.test.js`, `contracts/` | each adapter against its port's contract, and the timeout on a blog that never answers |
 | `test/api/node.test.js` | Node server |
 | `api/platforms/cloudflare/test/` | Worker wiring and `wrangler.jsonc` checks (removed along with the folder) |
-| `test/web/` | feed parser (real RSS/Atom fixtures), search, Featured picks, sponsor slots and the advertise page, Reels gestures (drag, wheel), share and search links, light/dark theme choice, article loading (the 3 s wait, waiting for every feed, embeddable posts) and cache, the viewer's grow-from-card geometry, the API client's timeout, SEO tags |
+| `test/web/` | feed parser (real RSS/Atom fixtures), search, Featured picks, sponsor slots and the advertise page, the bottom nav (markup, active item, phone search mode, `#reels`/`#search` links), Reels gestures (drag, wheel), share and search links, light/dark theme choice, article loading (the 3 s wait, waiting for every feed, embeddable posts) and cache, the viewer's grow-from-card geometry, the API client's timeout, SEO tags |
 | `test/architecture.test.js` | the core doesn't import adapters, and Cloudflare code stays in its folder |
 
 ## Deployment

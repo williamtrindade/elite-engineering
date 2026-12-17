@@ -60,48 +60,49 @@
 <div class="bg-shape shape-2"></div>
 <div class="bg-shape shape-3"></div>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<!-- Top bar: sticky glass strip with the EE mark and the company logos (they scroll sideways).
+     The search field lives here too and expands centered over it from the bottom nav's Search
+     (body.nav-searching, see src/ui/BottomNav.js) -->
+<header id="topBar" class="top-bar">
+    <div class="top-bar-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+        <h1 class="shrink-0 text-xl md:text-2xl font-extrabold tracking-tight title-gradient">
+            <span aria-hidden="true">EE</span>
+            <span class="sr-only">Elite Engineering: the best engineering articles from industry-leading tech blogs</span>
+        </h1>
 
-    <!-- Header: name, search and Reels in one row (search wraps below on phones) -->
-    <header class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
-        <div class="order-1 shrink-0">
-            <h1 class="text-xl md:text-2xl font-bold tracking-tight title-gradient">
-                Elite Engineering
-            </h1>
-            <p class="hidden lg:block text-gray-500 text-xs">
-                Curating the best engineering articles from industry-leading tech blogs.
-            </p>
-        </div>
-
-        <div class="order-3 md:order-2 relative w-full md:w-auto md:flex-1 glass rounded-full p-1 flex items-center">
-            <i class="fas fa-search text-gray-400 ml-4"></i>
-            <input type="text" id="searchInput" placeholder="Search for AI, ML, LLM..." aria-label="Search articles"
-                   class="w-full bg-transparent border-none text-white px-4 py-2 focus:outline-none placeholder-gray-500 rounded-full">
-            <button id="clearSearchBtn" class="hidden text-gray-400 hover:text-white mr-4 transition-colors">
-                <i class="fas fa-times"></i>
+        <!-- src/ui/filterScroll.js: on desktop the wheel scrolls the logos sideways, and the round
+             arrows (mouse only) show there's more and scroll it -->
+        <div id="filterStrip" class="filter-strip relative min-w-0 flex-1">
+            <h2 class="sr-only">Filter by company</h2>
+            <div id="filterContainer" class="filter-scroll flex flex-nowrap overflow-x-auto gap-4 py-2">
+                <!-- Filters injected via JS -->
+            </div>
+            <button id="filterPrevBtn" type="button" class="filter-arrow filter-arrow-prev" tabindex="-1" aria-hidden="true">
+                <i class="fas fa-chevron-left"></i>
             </button>
-        </div>
-
-        <div class="order-2 md:order-3 ml-auto md:ml-0 flex items-center gap-2">
-            <button id="reelsBtn" disabled
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass text-white font-medium hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-                <i class="fas fa-film"></i> Reels
+            <button id="filterNextBtn" type="button" class="filter-arrow filter-arrow-next" tabindex="-1" aria-hidden="true">
+                <i class="fas fa-chevron-right"></i>
             </button>
-            <!-- Icon and label set by src/ui/ColorScheme.js -->
-            <button id="themeBtn" type="button" aria-label="Switch theme"
-                    class="w-11 h-11 inline-flex items-center justify-center rounded-full glass text-white hover:bg-white/10 transition-colors">
-                <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
-            </button>
-        </div>
-    </header>
-
-    <!-- Company Filters -->
-    <div class="mb-10">
-        <h2 class="sr-only">Filter by company</h2>
-        <div id="filterContainer" class="filter-scroll flex flex-nowrap overflow-x-auto gap-4 -mx-4 px-4 py-2 md:mx-0 md:px-0 md:flex-wrap md:overflow-visible">
-            <!-- Filters injected via JS -->
         </div>
     </div>
+
+    <div id="searchBar" class="search-field glass rounded-full p-1 items-center">
+        <i class="fas fa-search text-gray-400 ml-4" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search for AI, ML, LLM..." aria-label="Search articles"
+               class="w-full bg-transparent border-none text-white px-4 py-2 focus:outline-none placeholder-gray-500 rounded-full">
+        <!-- Erases the text; the ✕ next to it folds the field back (the query stays applied; Home clears it) -->
+        <button id="clearSearchBtn" type="button" aria-label="Clear search" title="Clear search"
+                class="hidden w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-gray-400 hover:text-white transition-colors">
+            <i class="fas fa-delete-left" aria-hidden="true"></i>
+        </button>
+        <button id="closeSearchBtn" type="button" aria-label="Close search" title="Close search"
+                class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+</header>
+
+<div class="page-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
 
     <!-- Content Area -->
     <main>
@@ -164,10 +165,25 @@
     </footer>
 </div>
 
-<!-- Back to top (shown after scrolling past the first screen, see src/ui/BackToTop.js) -->
-<button id="backToTopBtn" class="back-to-top glass" aria-label="Back to top" tabindex="-1">
-    <i class="fas fa-arrow-up"></i>
-</button>
+<!-- Bottom nav (src/ui/BottomNav.js): icons only, floating glass pill; hidden under Reels and the viewer -->
+<nav id="bottomNav" class="bottom-nav" aria-label="Main">
+    <button type="button" data-nav-item="home" class="bottom-nav-item" aria-label="Home" title="Home">
+        <i class="fas fa-house" aria-hidden="true"></i>
+    </button>
+    <button type="button" id="reelsBtn" data-nav-item="reels" class="bottom-nav-item" aria-label="Reels" title="Reels" disabled>
+        <i class="fas fa-film" aria-hidden="true"></i>
+    </button>
+    <button type="button" data-nav-item="search" class="bottom-nav-item" aria-label="Search" title="Search">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+    </button>
+    <a href="advertise" data-nav-item="advertise" class="bottom-nav-item" aria-label="Advertise with us" title="Advertise with us">
+        <i class="fas fa-bullhorn" aria-hidden="true"></i>
+    </a>
+    <!-- Icon and label set by src/ui/ColorScheme.js -->
+    <button type="button" id="themeBtn" data-nav-item="theme" class="bottom-nav-item" aria-label="Switch theme" title="Switch theme">
+        <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+    </button>
+</nav>
 
 <!-- Reels Mode (fullscreen, one article at a time) -->
 <!-- Article viewer (src/ui/ArticleViewer.js): posts from blogs that allow iframes open here -->
