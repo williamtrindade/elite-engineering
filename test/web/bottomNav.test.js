@@ -13,7 +13,7 @@ test('parseNavHash maps the nav hashes and ignores everything else', () => {
 });
 
 // A document with the five nav items plus the search bar, and a fake window
-const setup = ({ page = 'home', onSearch } = {}) => {
+const setup = ({ page = 'home', onSearch, onClose } = {}) => {
     const { document, window } = parseHTML(`<!doctype html><html><body>
         <div id="searchBar"><input id="searchInput"><button id="closeSearch"></button></div>
         <nav id="nav">
@@ -42,6 +42,7 @@ const setup = ({ page = 'home', onSearch } = {}) => {
         closeSearchBtn: document.getElementById('closeSearch'),
         onHome: () => { homeCalls += 1; },
         onSearch,
+        onClose,
         page
     });
     const item = name => nav.querySelector(`[data-nav-item="${name}"]`);
@@ -137,14 +138,14 @@ test('reels and filter buttons live in the nav, the theme in the top bar, advert
     assert.equal(advertise.getAttribute('href'), 'advertise');
 });
 
-test('back-to-top button is gone and the search bar holds input and close button', () => {
+test('back-to-top button is gone and the search page holds the search bar, input and close button', () => {
     assert.equal(page.querySelector('#backToTopBtn'), null);
-    const bar = page.querySelector('#searchBar');
+    const bar = page.querySelector('#searchScreen #searchBar');
     assert.ok(bar.querySelector('#searchInput'));
     assert.ok(bar.querySelector('#closeSearchBtn'));
 });
 
-test('the sticky top bar holds only the wordmark, the theme button and the search field', () => {
+test('the sticky top bar holds only the wordmark and the theme button', () => {
     const top = page.querySelector('header#topBar');
     assert.ok(top.classList.contains('top-bar'));
     // The full description stays in the h1 for screen readers and crawlers; the wordmark is what shows
@@ -152,7 +153,7 @@ test('the sticky top bar holds only the wordmark, the theme button and the searc
     assert.match(h1.textContent, /best engineering articles/);
     assert.equal(h1.querySelector('[aria-hidden="true"]').textContent.trim(), 'Elite Engineering');
     assert.equal(top.querySelector('#filterContainer'), null);
-    assert.ok(top.querySelector('#searchBar'));
+    assert.ok(!top.querySelector('#searchBar'), 'no search bar in the top bar');
 });
 
 test('the filter tray holds the blogs in a vertical list, scrolled with a finger', () => {
@@ -213,4 +214,14 @@ test('search runs onSearch (closing Reels or the viewer) before it focuses the f
 
     item('search').click();
     assert.deepEqual(order, ['onSearch', 'focus']);
+});
+
+test('closing search calls onClose once, and only when it was open', () => {
+    let closes = 0;
+    const { item, controls } = setup({ onClose: () => { closes += 1; } });
+    controls.closeSearch();
+    assert.equal(closes, 0);
+    item('search').click();
+    controls.closeSearch();
+    assert.equal(closes, 1);
 });

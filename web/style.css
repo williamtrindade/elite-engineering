@@ -790,33 +790,97 @@ body.viewer-open {
     outline-offset: 2px;
 }
 
-/* Search (BottomNav.js): hidden until the nav's Search, then it grows from the center of the
-   top bar and covers it */
-.search-field {
+/* Search page (SearchPage.js): a screen of its own over the feed while body.nav-searching. It
+   starts under the top bar (3.5rem + the safe area, which stays with the wordmark and theme),
+   opens blank in the page color, sits below the viewer (45) so a result can open over it, and
+   the bottom nav (60) stays on top with Search marked. */
+.search-screen {
     display: none;
-    position: absolute;
-    top: calc(50% + env(safe-area-inset-top) / 2);
-    left: 50%;
-    width: min(40rem, calc(100% - 2rem));
-    transform: translate(-50%, -50%);
+    position: fixed;
+    inset: calc(3.5rem + env(safe-area-inset-top)) 0 0;
+    z-index: 40;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    padding-bottom: calc(var(--nav-space) + 1rem);
 }
-body.nav-searching .search-field {
+body.nav-searching .search-screen {
+    display: block;
+}
+body.nav-searching {
+    overflow: hidden;
+}
+.search-screen-inner {
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 0 1rem;
+}
+/* The field stays at the top while the results scroll under it */
+.search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    animation: search-expand 0.25s ease;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--hairline);
 }
-/* The strip's own content steps back while the field covers it */
-body.nav-searching .top-bar-row {
-    visibility: hidden;
+.search-bar-icon {
+    color: var(--muted);
 }
-@keyframes search-expand {
-    from { transform: translate(-50%, -50%) scaleX(0.3); opacity: 0; }
-    to { transform: translate(-50%, -50%); opacity: 1; }
+/* 16px or more: iOS Safari zooms into smaller inputs on focus */
+.search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.25rem 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.search-input::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+}
+/* The browser's own ✕ in type="search": ours erases and keeps the keyboard up */
+.search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+.search-clear {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    color: var(--muted);
+}
+.search-clear.hidden {
+    display: none;
+}
+.search-cancel {
+    flex-shrink: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+}
+:where(.search-clear, .search-cancel):focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+}
+.search-status {
+    padding-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.search-status:empty {
+    display: none;
 }
 @media (prefers-reduced-motion: reduce) {
     .bottom-nav-item { transition: none; }
-    body.nav-searching .search-field { animation: none; }
 }
 
 /* Sponsored slots (SponsorCard.js): same shape as articles, always labeled */
@@ -1721,8 +1785,9 @@ body.filter-open .filter-tray {
     .filter-tray, body.filter-open .filter-tray { transition: none; }
 }
 
-/* The filter only acts on the home feed, so it leaves the nav over Reels and the viewer */
-body:is(.reels-open, .viewer-open) #filterBtn {
+/* The filter only acts on the home feed, so it leaves the nav over Reels, the viewer and the
+   search page (which searches every blog) */
+body:is(.reels-open, .viewer-open, .nav-searching) #filterBtn {
     display: none;
 }
 

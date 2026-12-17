@@ -74,6 +74,29 @@ test('CachedFeedGateway reuses a stored feed and drops old cache versions', asyn
     assert.equal(storage.getItem('theme'), 'dark');
 });
 
+test('CachedFeedGateway keeps a feed until the next noon or midnight, then downloads it again', async () => {
+    const storage = memoryStorage();
+    const inner = gateway({ 'https://a/feed': [item('a', '2026-01-01')] });
+    let now = new Date(2026, 11, 15, 23, 0);
+    const store = new LocalStorageStore(storage);
+    // The store checks expiry against the real clock, so read the expiry it was given
+    const ttls = [];
+    const recording = { get: k => store.get(k), set: (k, v, ttl) => { ttls.push(ttl); store.set(k, v, ttl); }, removeWhere: p => store.removeWhere(p) };
+
+    const cached = new CachedFeedGateway(inner, recording, { now: () => now });
+    await cached.fetch('https://a/feed');
+    // Fetched at 23:00: good until midnight
+    assert.deepEqual(ttls, [60]);
+
+    // Opened at 11:00 the next day with nothing newer: downloaded again, good until noon
+    now = new Date(2026, 11, 16, 11, 0);
+    // (the store dropped the expired entry: simulate it, since its clock is the real one)
+    for (const key of Object.keys(storage)) storage.removeItem(key);
+    await cached.fetch('https://a/feed');
+    assert.equal(inner.calls.length, 2);
+    assert.deepEqual(ttls, [60, 60]);
+});
+
 // FeedGateway fake whose 'https://b/broken' feed only answers when the test says so
 const withSlowFeed = () => {
     const slow = {};

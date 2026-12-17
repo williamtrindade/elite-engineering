@@ -65,9 +65,8 @@
 </head>
 <body class="antialiased">
 
-<!-- Top bar: sticky and minimal, like Instagram's: the wordmark and the theme button. The search
-     field lives here too and expands centered over it from the bottom nav's Search
-     (body.nav-searching, see src/ui/BottomNav.js). The company logos are in the filter tray. -->
+<!-- Top bar: sticky and minimal, like Instagram's: the wordmark and the theme button. Search has a
+     page of its own (#searchScreen); the company logos are in the filter tray. -->
 <header id="topBar" class="top-bar">
     <div class="top-bar-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 items-center gap-4">
         <h1 class="wordmark">
@@ -79,22 +78,26 @@
             <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
         </button>
     </div>
-
-    <div id="searchBar" class="search-field glass rounded-full p-1 items-center">
-        <i class="fas fa-search text-gray-400 ml-4" aria-hidden="true"></i>
-        <input type="text" id="searchInput" placeholder="Search for AI, ML, LLM..." aria-label="Search articles"
-               class="w-full bg-transparent border-none text-white px-4 py-2 focus:outline-none placeholder-gray-500 rounded-full">
-        <!-- Erases the text; the ✕ next to it folds the field back (the query stays applied; Home clears it) -->
-        <button id="clearSearchBtn" type="button" aria-label="Clear search" title="Clear search"
-                class="hidden w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-gray-400 hover:text-white transition-colors">
-            <i class="fas fa-delete-left" aria-hidden="true"></i>
-        </button>
-        <button id="closeSearchBtn" type="button" aria-label="Close search" title="Close search"
-                class="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
-            <i class="fas fa-xmark" aria-hidden="true"></i>
-        </button>
-    </div>
 </header>
+
+<!-- Search page (src/ui/SearchPage.js): its own screen over the feed, opened by the bottom nav's
+     Search (body.nav-searching, src/ui/BottomNav.js). It opens blank with the field focused and
+     lists the matching posts, across every blog, as you type. -->
+<div id="searchScreen" class="search-screen" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-screen-inner">
+        <div id="searchBar" class="search-bar">
+            <i class="fas fa-magnifying-glass search-bar-icon" aria-hidden="true"></i>
+            <input type="search" id="searchInput" class="search-input" placeholder="Search posts" aria-label="Search articles"
+                   autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Clear search" title="Clear search">
+                <i class="fas fa-circle-xmark" aria-hidden="true"></i>
+            </button>
+            <button id="closeSearchBtn" type="button" class="search-cancel">Cancel</button>
+        </div>
+        <p id="searchStatus" class="search-status" aria-live="polite"></p>
+        <div id="searchResults" class="timeline"></div>
+    </div>
+</div>
 
 <!-- Home layout (src/ui/UI.js): topics on the left, the feed in the middle, the reader's week and
      the blogs to follow on the right. Below 1100px the side columns fold into the feed. -->

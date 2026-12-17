@@ -14,7 +14,7 @@ export function parseReelParam(search = window.location.search) {
     return new URLSearchParams(search).get(PARAM) || null;
 }
 
-// Search links (?q=<query>) open the home page with the search already applied.
+// Search links (?q=<query>) open the search page with the query already typed.
 // It's the target of the WebSite SearchAction in index.html.
 export function parseSearchParam(search = window.location.search) {
     return (new URLSearchParams(search).get('q') || '').trim();

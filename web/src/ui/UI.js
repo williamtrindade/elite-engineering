@@ -430,7 +430,7 @@ export class UI {
         const empty = this.DOM.emptyState;
         empty.classList.remove('hidden');
         empty.innerHTML = '';
-        const narrowed = state.selectedCompanies.length || state.activeTopic || state.searchQuery;
+        const narrowed = state.selectedCompanies.length || state.activeTopic;
 
         if (state.tab === 'following' && state.library.following.length === 0) {
             empty.innerHTML = `
@@ -460,7 +460,7 @@ export class UI {
 
         empty.innerHTML = `
             <p class="feed-empty-title">No posts match.</p>
-            <p class="feed-empty-text">Try another topic or blog, or clear the search.</p>
+            <p class="feed-empty-text">Try another topic or blog.</p>
         `;
     }
 

@@ -6,7 +6,7 @@ import { Article } from '../core/Article.js';
 // One sponsor slot after every AD_EVERY articles, in the grid and in Reels (see placeSponsors)
 export const AD_EVERY = 8;
 
-// Screen state: what is loaded and what the user picked (tab, company, topic, search)
+// Screen state: what is loaded and what the user picked (tab, companies, topic)
 export class StateSingleton {
     constructor() {
         if (StateSingleton._instance) {
@@ -22,7 +22,6 @@ export class StateSingleton {
         this.tab = 'latest';
         // core/Library.js, set by main.js (saved, read and followed)
         this.library = null;
-        this._searchQuery = '';
         this._isLoading = true;
         this._error = null;
 
@@ -51,7 +50,7 @@ export class StateSingleton {
         return (this.library?.saved || []).map(s => live.get(s.link) || new Article(s));
     }
 
-    // Articles of the current tab after the company, topic and search filters
+    // Articles of the current tab after the company and topic filters
     get filteredArticles() {
         const base = this.tab === 'saved' ? this.savedArticles : this._allArticles;
         // Following narrows the picked blogs to the followed ones (or, with none picked, is them)
@@ -62,14 +61,13 @@ export class StateSingleton {
         }
         return filterArticles(base, {
             companyIds,
-            topic: this.activeTopic,
-            query: this._searchQuery
+            topic: this.activeTopic
         });
     }
 
-    // Featured section: only on the plain Latest view; any tab, filter or search shows just the feed
+    // Featured section: only on the plain Latest view; any other tab or filter shows just the feed
     get featuredArticles() {
-        if (this.tab !== 'latest' || this.selectedCompanies.length || this.activeTopic || this._searchQuery) return [];
+        if (this.tab !== 'latest' || this.selectedCompanies.length || this.activeTopic) return [];
         return pickFeatured(this._allArticles);
     }
 
@@ -89,14 +87,6 @@ export class StateSingleton {
         this.selectedCompanies = this.selectedCompanies.includes(companyId)
             ? this.selectedCompanies.filter(id => id !== companyId)
             : [...this.selectedCompanies, companyId];
-    }
-
-    get searchQuery() {
-        return this._searchQuery;
-    }
-
-    set searchQuery(value) {
-        this._searchQuery = value;
     }
 
     get isLoading() {

@@ -15,7 +15,6 @@ beforeEach(() => {
     state.library = new Library(store());
     state.selectedCompanies = [];
     state.activeTopic = null;
-    state.searchQuery = '';
     state.tab = 'latest';
 });
 

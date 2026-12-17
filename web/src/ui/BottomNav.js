@@ -1,4 +1,4 @@
-// Floating bottom navigation bar: marks the active item and opens the search field at the top.
+// Floating bottom navigation bar: marks the active item and opens the search page (SearchPage.js).
 // Its last item, the filter, is a toggle with its own module (FilterTray.js).
 const HASHES = { '#reels': 'reels', '#search': 'search' };
 
@@ -27,18 +27,20 @@ export function setActiveItem(nav, item) {
     }
 }
 
-export function initBottomNav(nav, { searchBar, searchInput, closeSearchBtn, onHome, onSearch = () => {}, page }) {
+export function initBottomNav(nav, { searchBar, searchInput, closeSearchBtn, onHome, onSearch = () => {}, onClose = () => {}, page }) {
     const scrollToTop = () => {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     };
 
     const closeSearch = () => {
+        if (!document.body.classList.contains('nav-searching')) return;
         // The bar hides with focus inside it, so hand focus back to the nav (not to <body>)
         const hadFocus = searchBar.contains(document.activeElement);
         document.body.classList.remove('nav-searching');
         setActiveItem(nav, currentItem());
         if (hadFocus) nav.querySelector('[data-nav-item="search"]')?.focus();
+        onClose();
     };
 
     // The nav stays up over Reels, like Instagram's, so it shows Reels as the current place
@@ -59,7 +61,7 @@ export function initBottomNav(nav, { searchBar, searchInput, closeSearchBtn, onH
 
     const search = nav.querySelector('[data-nav-item="search"]');
     if (search?.tagName === 'BUTTON') {
-        // The field expands at the top, in the sticky bar, so the page doesn't need to scroll
+        // The search page covers the feed (body.nav-searching) with the field focused
         search.addEventListener('click', () => {
             // First: closing Reels or the viewer hands focus back to what opened them
             onSearch();
