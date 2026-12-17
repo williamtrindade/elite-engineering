@@ -148,7 +148,7 @@ export class UI {
 
             // White logos get .logo-white on the button, not the <img>: iOS Safari clips an image
             // whose filter sits inside the button's own filter (grayscale), so it's one filter here
-            btn.className = `company-filter w-8 h-8 cursor-pointer transition-all flex justify-center items-center ${isActive ? 'opacity-100 scale-110' : 'opacity-50'} ${company.whiteLogo ? 'logo-white' : ''}`;
+            btn.className = `company-filter w-6 h-6 sm:w-8 sm:h-8 cursor-pointer transition-all flex justify-center items-center ${isActive ? 'opacity-100 scale-110' : 'opacity-50'} ${company.whiteLogo ? 'logo-white' : ''}`;
 
             if (isActive) {
                 btn.classList.add('active');

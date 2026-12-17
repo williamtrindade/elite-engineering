@@ -1647,3 +1647,10 @@ button.post-author:hover {
     outline: 2px solid var(--signal);
     outline-offset: 2px;
 }
+
+/* Phones: smaller logos (UI.renderFilters) sit closer, so more fit before the row scrolls */
+@media (max-width: 639px) {
+    #filterContainer {
+        gap: 0.75rem;
+    }
+}
