@@ -45,34 +45,32 @@ function media(sponsor, className) {
 
 const BADGE = '<span class="sponsor-badge">Sponsored</span>';
 
-// Same size and layout as an article card, so the grid doesn't shift
+// Same shape as a post in the feed (UI.createGridCard), always labeled
 export function createSponsorGridCard(sponsor) {
     const c = content(sponsor, 'grid');
 
     const card = document.createElement('a');
-    card.className = 'article-card sponsor-card glass-panel glass-hover rounded-2xl overflow-hidden flex flex-col h-full';
+    card.className = 'post article-card sponsor-card';
     link(card, c);
 
-    const body = document.createElement('div');
-    body.className = 'p-6 flex flex-col flex-grow';
-    body.innerHTML = `
-        <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-semibold text-gray-300 tracking-wide uppercase">${escapeHtml(c.name)}</span>
-            ${BADGE}
-        </div>
-
-        <h2 class="text-xl font-bold mb-3 text-white leading-tight">${escapeHtml(c.title)}</h2>
-
-        <p class="text-gray-400 text-sm mb-4 line-clamp-3 flex-grow">${escapeHtml(c.description)}</p>
-
-        <div class="mt-auto pt-4 border-t border-white/10 flex justify-end">
-            <span class="accent-text text-sm font-medium whitespace-nowrap">
-                ${escapeHtml(c.cta)} <i class="fas fa-arrow-right text-xs ml-1"></i>
-            </span>
+    card.innerHTML = `
+        <span class="post-avatar post-avatar-icon" aria-hidden="true"><i class="fas fa-bullhorn"></i></span>
+        <div class="post-main">
+            <div class="post-head">
+                <span class="post-author">${escapeHtml(c.name)}</span>
+                ${BADGE}
+            </div>
+            <h2 class="article-title post-title">${escapeHtml(c.title)}</h2>
+            <p class="post-excerpt">${escapeHtml(c.description)}</p>
+            <div data-media></div>
+            <span class="post-cta accent-text">${escapeHtml(c.cta)}</span>
         </div>
     `;
-
-    card.append(media(c, 'aspect-video'), body);
+    if (c.image) {
+        card.querySelector('[data-media]').replaceWith(media(c, 'post-media aspect-video rounded-lg'));
+    } else {
+        card.querySelector('[data-media]').remove();
+    }
     return card;
 }
 

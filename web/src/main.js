@@ -4,6 +4,7 @@ import { API_BASE } from '../config.js';
 import { companiesList } from '../data/companies.js';
 import { sponsors } from '../data/sponsors.js';
 import { LoadArticles } from './core/LoadArticles.js';
+import { Library } from './core/Library.js';
 import { ApiFeedGateway } from './adapters/ApiFeedGateway.js';
 import { CachedFeedGateway } from './adapters/CachedFeedGateway.js';
 import { LocalStorageStore } from './adapters/LocalStorageStore.js';
@@ -25,6 +26,7 @@ const reels = new ReelsUI(viewer);
 async function initApp() {
     state.companies = companiesList;
     state.sponsors = sponsors;
+    state.library = new Library(new LocalStorageStore());
 
     const feedGateway = new CachedFeedGateway(new ApiFeedGateway(API_BASE), new LocalStorageStore());
     // A shared Reels link waits for every feed: the article may be in a slow one
@@ -129,7 +131,9 @@ const bottomNav = initBottomNav(nav, {
         closeOverlays();
         bottomNav.closeSearch();
         clearSearch();
-        state.activeFilter = null;
+        state.selectedCompanies = [];
+        state.activeTopic = null;
+        state.tab = 'latest';
         ui.renderFilters();
         ui.renderArticles();
     },

@@ -11,7 +11,7 @@ beforeEach(() => {
         article('Scaling storage for ChatGPT', 'How we built Habitat.', 'openai'),
         article('Untitled post', undefined, 'meta')
     ];
-    state.activeFilter = null;
+    state.selectedCompanies = [];
     state.searchQuery = '';
 });
 
@@ -28,10 +28,10 @@ test('finds the query in the title or the excerpt, case-insensitively', () => {
 
 test('combines search with the company filter', () => {
     state.searchQuery = 'habitat';
-    state.activeFilter = 'openai';
+    state.selectedCompanies = ['openai'];
     assert.deepEqual(titles(), ['Scaling storage for ChatGPT']);
 
-    state.activeFilter = 'cloudflare';
+    state.selectedCompanies = ['cloudflare'];
     assert.deepEqual(titles(), []);
 });
 

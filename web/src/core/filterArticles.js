@@ -1,12 +1,20 @@
+import { topicsOf } from './topics.js';
+
 /**
- * Articles of one company (or all, when companyId is null) whose title or excerpt
- * contains the query, case-insensitively.
+ * Articles of a set of companies (companyIds: the picked blogs, the followed ones), in one study
+ * topic, and whose title or excerpt contains the query, case-insensitively. Every criterion left
+ * out keeps everything.
  */
-export function filterArticles(articles, { companyId = null, query = '' } = {}) {
+export function filterArticles(articles, { companyIds = null, topic = null, query = '' } = {}) {
     let result = articles;
 
-    if (companyId) {
-        result = result.filter(a => a.companyId === companyId);
+    if (companyIds) {
+        const ids = new Set(companyIds);
+        result = result.filter(a => ids.has(a.companyId));
+    }
+
+    if (topic) {
+        result = result.filter(a => topicsOf(a).includes(topic));
     }
 
     if (query) {

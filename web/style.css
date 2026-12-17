@@ -1,74 +1,88 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap');
+
+/* Flat surfaces: one page color, one hairline color. No glows, gradients or drop shadows. */
+:root {
+    --bg: #0c0c0e;
+    --surface: #161618;
+    --hairline: rgba(255, 255, 255, 0.09);
+    --text: #ededed;
+    --muted: #9b9ba1;
+    --signal: #6aa5ff;
+}
+:root[data-theme="light"] {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --hairline: rgba(15, 23, 42, 0.1);
+    --text: #111318;
+    --muted: #5d6068;
+    --signal: #1a5fd0;
+}
 
 body {
-    font-family: 'Inter', sans-serif;
-    background-color: #0f172a;
-    color: #f8fafc;
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+    background-color: var(--bg);
+    color: #ededed;
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
 }
 
-/* Abstract background shapes to highlight the glass effect */
-.bg-shape {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(80px);
-    z-index: -1;
-    animation: float 20s infinite alternate ease-in-out;
-    transition: background-color 1.2s ease;
-    /* Own compositor layer: the animation moves it on the GPU instead of repainting the page */
-    will-change: transform;
+/* Company glow: a soft gradient behind the page while blogs are picked (Theme.js sets --accent,
+   --accent-2… for up to 4 of them). The colors sit around the page in overlapping ellipses, with
+   the first two mixed in the middle, so several blogs blend into one wash instead of separate
+   spots. With one blog every layer is its color; with two they alternate (A B / B A).
+   The --glow* are registered so each color fades in and between picks; unset = transparent. */
+@property --glow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glow-2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glow-3 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glow-4 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+:root {
+    --glow: var(--accent, transparent);
+    --glow-2: var(--accent-2, var(--accent, transparent));
+    --glow-3: var(--accent-3, var(--accent, transparent));
+    --glow-4: var(--accent-4, var(--accent-2, var(--accent, transparent)));
+    transition: --glow 1.2s ease, --glow-2 1.2s ease, --glow-3 1.2s ease, --glow-4 1.2s ease;
 }
-/* --accent is set from JS (Theme.js) when filtering by company; unset = default palette */
-.shape-1 { top: -10%; left: -10%; width: 40vw; height: 40vw; background-color: color-mix(in srgb, var(--accent, rgb(99 102 241)) 30%, transparent); }
-.shape-2 { bottom: -10%; right: -10%; width: 50vw; height: 50vw; background-color: color-mix(in srgb, var(--accent, rgb(236 72 153)) 20%, transparent); }
-.shape-3 { top: 40%; left: 50%; width: 30vw; height: 30vw; background-color: color-mix(in srgb, var(--accent, rgb(16 185 129)) 15%, transparent); }
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 60% 50% at 50% 45%, color-mix(in srgb, color-mix(in oklab, var(--glow), var(--glow-2)) 10%, transparent), transparent 75%),
+        radial-gradient(ellipse 75% 60% at 0% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%),
+        radial-gradient(ellipse 75% 60% at 100% 0%, color-mix(in srgb, var(--glow-2) 18%, transparent), transparent 70%),
+        radial-gradient(ellipse 75% 60% at 100% 100%, color-mix(in srgb, var(--glow-3) 16%, transparent), transparent 70%),
+        radial-gradient(ellipse 75% 60% at 0% 100%, color-mix(in srgb, var(--glow-4) 16%, transparent), transparent 70%);
+}
+[data-theme="light"] body::before {
+    opacity: 0.7;
+}
 
+/* --accent is set from JS (Theme.js) when filtering by company; unset = default palette */
 .accent-text {
     color: color-mix(in srgb, var(--accent, rgb(129 140 248)) 65%, white);
     transition: color 1.2s ease;
 }
 
-/* Site and page titles (index.html, advertise.html) */
+/* Site and page titles (index.html, advertise.html): solid ink, the class name is historic */
 .title-gradient {
-    color: transparent;
-    background-image: linear-gradient(to right, #ffffff, #9ca3af);
-    -webkit-background-clip: text;
-    background-clip: text;
+    color: #fafafa;
 }
 
-@keyframes float {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(50px, 30px) scale(1.1); }
-}
-
-/* Glassmorphism Core Classes */
+/* Chips and bars (search, Reels controls, viewer top bar): translucent, hairline, no shadow */
 .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--hairline);
 }
 
+/* Boxed content (advertise.html, error state): a hairline, nothing else */
 .glass-panel {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-}
-
-/* Cards: hundreds of them, so no backdrop blur (each one re-blurs the animated background
-   every frame). A slightly stronger fill keeps the same look over the dark background.
-   content-visibility skips layout/paint for cards outside the viewport. */
-.article-card.glass-panel {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    background: transparent;
+    border: 1px solid var(--hairline);
 }
 /* Logo row arrows (filterScroll.js): mouse only, since touch and trackpads swipe the row. The
    row's edge fades where there's more to scroll (a mask, not a filter: the logos have their own). */
@@ -87,15 +101,14 @@ body {
         justify-content: center;
         font-size: 0.75rem;
         color: #f8fafc;
-        background: rgba(15, 23, 42, 0.75);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        background: var(--surface);
+        border: 1px solid var(--hairline);
         transform: translateY(-50%);
         cursor: pointer;
         transition: background 0.2s ease;
     }
     .filter-arrow:hover {
-        background: rgba(51, 65, 85, 0.95);
+        background: #232326;
     }
     /* Grab to drag the row; the logos too (they're still a click when the mouse doesn't move) */
     .filter-scroll,
@@ -132,19 +145,30 @@ body {
     grid-column: 1 / -1;
     height: 1px;
 }
+/* content-visibility skips layout/paint for cards outside the viewport */
 #articlesGrid > .article-card {
     content-visibility: auto;
-    contain-intrinsic-size: auto 460px;
+    contain-intrinsic-size: auto 320px;
 }
 
-.glass-hover {
-    transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+/* Grid cards are not boxes: a cover and text on the page, separated by whitespace.
+   Hover underlines the title, like a link. */
+.article-title {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 0.2s ease;
 }
-.glass-hover:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+@media (hover: hover) {
+    .article-card:hover .article-title {
+        text-decoration-color: currentColor;
+    }
+}
+.new-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #60a5fa;
 }
 
 .glass-input {
@@ -198,9 +222,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background:
-        radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--media-color, rgb(99 102 241)) 45%, transparent), transparent 70%),
-        linear-gradient(135deg, color-mix(in srgb, var(--media-color, rgb(99 102 241)) 22%, #0f172a), #0f172a);
+    background: color-mix(in srgb, var(--media-color, rgb(115 115 115)) 14%, #161618);
 }
 .article-media-logo {
     width: 22%;
@@ -208,7 +230,6 @@ body {
     aspect-ratio: 1;
     object-fit: contain;
     opacity: 0.85;
-    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.35));
     transition: opacity 0.3s ease;
 }
 .article-media.is-loading .article-media-logo {
@@ -226,14 +247,6 @@ body {
 .article-media.is-loaded .article-media-img {
     opacity: 1;
 }
-/* Diagrams on white backgrounds look harsh in a dark UI: blend a soft bottom fade into the card */
-.article-media.is-loaded::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(15, 23, 42, 0.45), transparent 45%);
-    pointer-events: none;
-}
 /* Shimmer while the image downloads */
 .article-media.is-loading::before {
     content: '';
@@ -249,7 +262,7 @@ body {
 }
 @media (hover: hover) {
     .article-card:hover .article-media-img {
-        transform: scale(1.04);
+        transform: scale(1.02);
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -267,11 +280,11 @@ body {
 
 /* Loader animation */
 .loader {
-    border: 3px solid rgba(255, 255, 255, 0.1);
-    border-top: 3px solid #818cf8;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top: 2px solid #d4d4d4;
     border-radius: 50%;
-    width: 40px;
-    height: 40px;
+    width: 28px;
+    height: 28px;
     animation: spin 1s linear infinite;
 }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -310,7 +323,7 @@ body.reels-open {
     inset: 0;
     z-index: 50;
     height: 100dvh;
-    background: #0f172a;
+    background: var(--bg);
     overflow: hidden;
 }
 
@@ -532,7 +545,7 @@ body.viewer-open {
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: #0f172a;
+    background: var(--bg);
 }
 .viewer-topbar {
     display: flex;
@@ -587,7 +600,7 @@ body.viewer-open {
 /* The top bar sits on the reel's cover, which may be white: darker glass keeps its text readable
    (the light theme's .glass rule wins and keeps it light, with dark text) */
 .viewer-over-reels .viewer-topbar {
-    background: rgba(15, 23, 42, 0.82);
+    background: rgba(12, 12, 14, 0.85);
 }
 /* Hidden, so it mustn't take taps meant for the reel either (they'd follow links in the post) */
 .viewer-over-reels.is-loading .viewer-body iframe {
@@ -635,30 +648,24 @@ body.viewer-open {
     gap: 1.5rem;
     grid-template-columns: 1fr;
 }
-@media (min-width: 768px) {
+@media (min-width: 640px) {
     .featured-grid {
-        grid-template-columns: 2fr 1fr;
-        grid-template-rows: repeat(2, minmax(13rem, 1fr));
+        grid-template-columns: 1fr 1fr;
     }
     .featured-card-main {
-        grid-row: span 2;
+        grid-column: span 2;
     }
 }
 .featured-card {
     position: relative;
     display: flex;
     align-items: flex-end;
-    min-height: 13rem;
+    min-height: 12rem;
     overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    border-radius: 0.5rem;
 }
 .featured-card-main {
-    min-height: 22rem;
-}
-.featured-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.3);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    min-height: 21rem;
 }
 .featured-card:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--accent, rgb(129 140 248)) 70%, white);
@@ -673,18 +680,21 @@ body.viewer-open {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(2, 6, 23, 0.95) 0%, rgba(2, 6, 23, 0.6) 40%, transparent 75%);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 40%, transparent 75%);
     pointer-events: none;
 }
 .featured-body {
     position: relative;
     z-index: 1;
     padding: 1.5rem;
-    text-shadow: 0 1px 12px rgba(2, 6, 23, 0.8);
 }
 /* Smaller cards have less room for the fade, and many covers are diagrams on white */
 .featured-card:not(.featured-card-main)::after {
-    background: linear-gradient(to top, rgba(2, 6, 23, 0.97) 0%, rgba(2, 6, 23, 0.8) 55%, rgba(2, 6, 23, 0.15) 100%);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.97) 0%, rgba(0, 0, 0, 0.8) 55%, rgba(0, 0, 0, 0.15) 100%);
+}
+/* The large card holds title and excerpt, more text than the fade above covers on a white diagram */
+.featured-card-main::after {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0.1) 85%);
 }
 .featured-card-main .featured-body {
     padding: 2rem;
@@ -694,10 +704,6 @@ body.viewer-open {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
-@media (prefers-reduced-motion: reduce) {
-    .featured-card { transition: none; }
-    .featured-card:hover { transform: none; }
 }
 
 /* Where a post opens (cardMotion.js): a hover hint in the card's corner, ⤢ inside the site or
@@ -716,7 +722,7 @@ body.viewer-open {
     justify-content: center;
     font-size: 0.8rem;
     color: #f8fafc;
-    background: rgba(2, 6, 23, 0.6);
+    background: rgba(0, 0, 0, 0.6);
     pointer-events: none;
 }
 .card-corner {
@@ -734,7 +740,7 @@ body.viewer-open {
     .card-corner { transition: none; }
 }
 
-/* Bottom nav (BottomNav.js): a floating glass pill, icons only. Always on screen, like
+/* Bottom nav (BottomNav.js): a floating pill, icons only. Always on screen, like
    Instagram's: above Reels (50) and the viewer (45, 55 over Reels), which keep --nav-space
    free at the bottom so it covers none of their content. Only backdrop-filter here: a CSS
    filter on it or inside it would clip on iOS Safari. */
@@ -752,11 +758,10 @@ body.viewer-open {
     gap: 0.25rem;
     padding: 0.375rem;
     border-radius: 9999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.35);
+    background: rgba(22, 22, 24, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--hairline);
 }
 .bottom-nav-item {
     width: 3rem;
@@ -772,12 +777,11 @@ body.viewer-open {
 }
 @media (hover: hover) {
     .bottom-nav-item:hover:not(:disabled, .is-active) {
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.06);
     }
 }
 .bottom-nav-item.is-active {
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.1);
 }
 .bottom-nav-item:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--accent, rgb(129 140 248)) 70%, white);
@@ -822,10 +826,10 @@ body.viewer-open {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--hairline);
 }
 .top-bar-row {
     min-height: 4rem;
@@ -843,9 +847,8 @@ body.viewer-open {
 }
 body.nav-searching .search-field {
     display: flex;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.35);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
     animation: search-expand 0.25s ease;
 }
 /* The strip's own content steps back while the field covers it */
@@ -880,7 +883,6 @@ body.nav-searching .top-bar-row {
     position: relative;
     font-size: 2.5rem;
     color: rgba(255, 255, 255, 0.85);
-    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.35));
 }
 .reels-card .sponsor-media-icon {
     font-size: 4rem;
@@ -899,14 +901,13 @@ body.nav-searching .top-bar-row {
     color-scheme: dark;
 }
 [data-theme="light"] body {
-    background-color: #f8fafc;
     color: #0f172a;
 }
-[data-theme="light"] .bg-shape {
-    opacity: 0.55;
-}
 [data-theme="light"] .title-gradient {
-    background-image: linear-gradient(to right, #0f172a, #475569);
+    color: #0f172a;
+}
+[data-theme="light"] .new-tag {
+    color: #2563eb;
 }
 [data-theme="light"] .accent-text {
     color: color-mix(in srgb, var(--accent, rgb(79 70 229)) 75%, black);
@@ -930,25 +931,12 @@ body.nav-searching .top-bar-row {
 [data-theme="light"] :is(.bg-white\/10, .hover\:bg-white\/10:hover):not(.reels-overlay *) { background-color: rgba(15, 23, 42, 0.06); }
 [data-theme="light"] .hover\:bg-white\/20:hover:not(.reels-overlay *) { background-color: rgba(15, 23, 42, 0.1); }
 
-/* Glass: frosted white over the pastel background (Reels keeps its dark chips over images) */
+/* Chips: white with a hairline (Reels keeps its dark chips over images) */
 [data-theme="light"] .glass:not(.reels-overlay *) {
-    background: rgba(255, 255, 255, 0.6);
-    border-color: rgba(15, 23, 42, 0.08);
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.85);
 }
-[data-theme="light"] .glass-panel {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.6) 100%);
-    border-color: rgba(15, 23, 42, 0.08);
-    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
-}
-[data-theme="light"] .article-card.glass-panel {
-    background: #ffffff;
-}
-[data-theme="light"] .glass-hover:hover,
-[data-theme="light"] .featured-card:hover {
-    background: #ffffff;
-    border-color: rgba(15, 23, 42, 0.18);
-    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.14);
+[data-theme="light"] .article-media {
+    background: color-mix(in srgb, var(--media-color, rgb(115 115 115)) 10%, #f1f1ef);
 }
 [data-theme="light"] .featured-card:focus-visible,
 [data-theme="light"] .bottom-nav-item:focus-visible {
@@ -978,46 +966,32 @@ body.nav-searching .top-bar-row {
     }
 }
 
-[data-theme="light"] .viewer-overlay {
-    background: #f8fafc;
-}
 [data-theme="light"] .loader {
     border-color: rgba(15, 23, 42, 0.1);
-    border-top-color: #4f46e5;
+    border-top-color: #171717;
 }
-[data-theme="light"] .bottom-nav,
-[data-theme="light"] body.nav-searching .search-field {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.6) 100%);
-    border-color: rgba(15, 23, 42, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(15, 23, 42, 0.12);
+[data-theme="light"] .bottom-nav {
+    background: rgba(255, 255, 255, 0.92);
 }
 [data-theme="light"] .bottom-nav-item {
     color: #0f172a;
 }
 /* Reels is dark in both themes, so the nav keeps its dark glass over it */
 [data-theme="light"] body.reels-open .bottom-nav {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(15, 23, 42, 0.45);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.35);
+    background: rgba(22, 22, 24, 0.92);
+    border-color: rgba(255, 255, 255, 0.09);
 }
 [data-theme="light"] body.reels-open .bottom-nav-item {
     color: #f8fafc;
 }
 [data-theme="light"] body.reels-open .bottom-nav-item.is-active {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.1);
 }
 [data-theme="light"] .filter-arrow {
     color: #0f172a;
-    background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(15, 23, 42, 0.1);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 [data-theme="light"] .filter-arrow:hover {
-    background: #ffffff;
-}
-[data-theme="light"] .top-bar::before {
-    background: rgba(255, 255, 255, 0.7);
-    border-bottom-color: rgba(15, 23, 42, 0.08);
+    background: #f1f1ef;
 }
 @media (hover: hover) {
     [data-theme="light"] .bottom-nav-item:hover:not(:disabled, .is-active) {
@@ -1025,11 +999,651 @@ body.nav-searching .top-bar-row {
     }
 }
 [data-theme="light"] .bottom-nav-item.is-active {
-    background: rgba(15, 23, 42, 0.08);
-    box-shadow: none;
+    background: rgba(15, 23, 42, 0.07);
 }
 [data-theme="light"] .sponsor-badge:not(:is(.featured-card, .reels-overlay, .article-media) *) {
     color: #92400e;
     background: rgba(251, 191, 36, 0.18);
     border-color: rgba(217, 119, 6, 0.4);
+}
+[data-theme="light"] .sponsor-media-icon:not(.reels-card *) {
+    color: rgba(15, 23, 42, 0.35);
+}
+
+/* ------------------------------------------------------------------------------------------
+   Home (UI.js): a news portal you read like a social feed, and study by topic.
+   Three columns on wide screens (topics, feed, your week + blogs); the feed alone on phones.
+   ------------------------------------------------------------------------------------------ */
+.home-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 3rem;
+}
+.home-main {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    min-width: 0;
+}
+.home-footer {
+    grid-column: 1 / -1;
+}
+.rail {
+    display: none;
+}
+@media (min-width: 960px) {
+    .home-layout {
+        grid-template-columns: minmax(0, 1fr) 16rem;
+    }
+    .rail-right {
+        display: block;
+    }
+}
+@media (min-width: 1240px) {
+    .home-layout {
+        grid-template-columns: 12rem minmax(0, 1fr) 16rem;
+    }
+    .rail-left {
+        display: block;
+    }
+    .topic-chips {
+        display: none !important;
+    }
+}
+.rail {
+    position: sticky;
+    top: calc(5.5rem + env(safe-area-inset-top));
+    align-self: start;
+    max-height: calc(100dvh - 7rem - var(--nav-space));
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.rail-heading {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+}
+.rail-section + .rail-section {
+    margin-top: 2.25rem;
+}
+.rail-text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+/* Briefing: the day is the headline */
+.briefing {
+    padding: 0.5rem 0 2rem;
+}
+.briefing-date {
+    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    text-wrap: balance;
+}
+.briefing-summary {
+    margin-top: 0.875rem;
+    max-width: 32em;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.briefing-faces {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+    padding-left: 0.5rem;
+}
+.briefing-face {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: -0.5rem;
+    padding: 0.45rem;
+    border-radius: 9999px;
+    background: var(--surface);
+    border: 2px solid var(--bg);
+    outline: 1px solid var(--hairline);
+    outline-offset: -3px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.briefing-face:hover,
+.briefing-face:focus-visible {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-3px);
+}
+.briefing-face-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.briefing-more {
+    margin-left: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+/* Topics: a list in the left column, chips above the feed elsewhere */
+.topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+.topic-item {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    font-size: 0.9375rem;
+    text-align: left;
+    color: var(--muted);
+    transition: color 0.15s ease;
+}
+.topic-item:hover {
+    color: var(--text);
+}
+/* Active: brighter, bolder text, no box */
+.topic-item.is-active {
+    color: var(--text);
+    font-weight: 600;
+}
+.topic-item.is-active .topic-count {
+    color: var(--text);
+}
+.topic-count {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+.topic-chips {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -1rem 1rem;
+    padding: 0 1rem;
+}
+.topic-chips::-webkit-scrollbar {
+    display: none;
+}
+.topic-chip {
+    flex-shrink: 0;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+.topic-chip.is-active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+}
+
+/* Tabs stay under the top bar while the feed scrolls */
+.feed-tabs {
+    position: sticky;
+    top: calc(4rem + env(safe-area-inset-top));
+    z-index: 20;
+    display: flex;
+    gap: 1.75rem;
+    margin-bottom: 0.5rem;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--hairline);
+}
+.feed-tab {
+    padding: 0.875rem 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s ease;
+}
+.feed-tab:hover {
+    color: var(--text);
+}
+.feed-tab.is-active {
+    color: var(--text);
+    border-bottom-color: var(--text);
+}
+.feed-tab-count {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+/* What narrows the feed: a blog's profile, a topic */
+.feed-scope {
+    margin-bottom: 0.5rem;
+}
+.scope-profile,
+.scope-topic {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--hairline);
+}
+.scope-topic {
+    justify-content: space-between;
+    color: var(--muted);
+}
+.scope-topic strong {
+    color: var(--text);
+}
+.scope-logo {
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0.6rem;
+    border-radius: 9999px;
+    object-fit: contain;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+}
+.scope-name {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+.scope-meta {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.scope-clear {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    color: var(--muted);
+}
+.scope-clear:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.follow-btn {
+    flex-shrink: 0;
+    padding: 0.3rem 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.follow-btn:hover {
+    border-color: var(--text);
+}
+/* Following is the quiet state: muted, no border, so the list reads as "done" at a glance */
+.follow-btn.is-following {
+    border-color: transparent;
+    color: var(--muted);
+}
+.follow-btn.is-following:hover {
+    border-color: var(--hairline);
+}
+/* The profile's Follow is the one call to action on screen */
+.scope-profile .follow-btn:not(.is-following) {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+}
+
+/* A post: avatar on the left, the rest beside it, a hairline between posts */
+.timeline {
+    display: block;
+}
+.post {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.875rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--hairline);
+    cursor: pointer;
+}
+.post-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.45rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    color: var(--muted);
+}
+.post-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.post-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+    font-size: 0.875rem;
+}
+.post-author {
+    font-weight: 700;
+    color: var(--text);
+}
+button.post-author:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.post-time {
+    color: var(--muted);
+    white-space: nowrap;
+}
+.post-read {
+    display: none;
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.post.is-read .post-read {
+    display: inline;
+}
+.post-title {
+    margin-top: 0.25rem;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+.post.is-read .post-title {
+    color: var(--muted);
+}
+.post-excerpt {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.post-media {
+    margin-top: 0.875rem;
+    border: 1px solid var(--hairline);
+}
+.post-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.625rem;
+}
+.post-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    min-width: 0;
+}
+.post-topic {
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+.post-topic:hover {
+    color: var(--text);
+    border-color: var(--muted);
+}
+.post-actions {
+    display: flex;
+    gap: 0.25rem;
+    margin-right: -0.5rem;
+}
+.post-action {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    color: var(--muted);
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.post-action:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+}
+.post-action.is-on {
+    color: var(--signal);
+}
+.post-cta {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.new-tag {
+    color: var(--signal);
+}
+.post .card-corner {
+    top: 1.25rem;
+    right: 0;
+}
+
+/* Right column: the most active blogs, each with Follow */
+.blog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.blog-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.blog-open {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    text-align: left;
+}
+.blog-logo {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    padding: 0.35rem;
+    border-radius: 9999px;
+    object-fit: contain;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+}
+.blog-name {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+}
+.blog-open:hover .blog-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.blog-meta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+/* Empty feeds say what to do next */
+.feed-empty {
+    padding: 3rem 0;
+}
+.feed-empty-title {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+.feed-empty-text {
+    margin-top: 0.375rem;
+    color: var(--muted);
+}
+.follow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+.follow-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.625rem;
+    border: 1px solid var(--hairline);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+}
+.follow-chip > span {
+    flex: 1;
+}
+.follow-chip-logo {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+}
+
+.home-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-space) + 0.75rem);
+    z-index: 61;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.home-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+:where(.briefing-face, .topic-item, .topic-chip, .feed-tab, .follow-btn, .post-avatar, .post-author,
+       .post-topic, .post-action, .blog-open, .scope-clear):focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .briefing-face, .home-toast { transition: none; }
+}
+
+[data-theme="light"] :is(.scope-clear:hover, .post-action:hover) {
+    background: rgba(15, 23, 42, 0.05);
+}
+/* Nothing to count or list when the feeds failed */
+.home-layout:has(#errorState:not(.hidden)) .rail {
+    visibility: hidden;
+}
+/* These logos carry their own circle; invert flips it too, so start from its inverse
+   (black → the white surface, #181716 → the light hairline) */
+[data-theme="light"] img.logo-white:is(.blog-logo, .scope-logo, .scope-chip-logo) {
+    background: #000;
+    border-color: #181716;
+}
+
+/* Several blogs picked: one chip each, ✕ takes it out */
+.scope-blogs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--hairline);
+}
+.scope-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+}
+.scope-chip i {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.scope-chip:hover {
+    border-color: var(--muted);
+}
+.scope-chip-logo {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0.2rem;
+    border-radius: 9999px;
+    object-fit: contain;
+    background: var(--surface);
+}
+.scope-clear-all {
+    margin-left: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+.scope-clear-all:hover {
+    color: var(--text);
+}
+:where(.scope-chip, .scope-clear-all):focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+}
+
+/* "All" at the start of the logo row (UI.renderFilters): back to every blog */
+.filter-all {
+    flex-shrink: 0;
+    align-self: center;
+    padding: 0.3rem 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.filter-all:hover {
+    color: var(--text);
+    border-color: var(--muted);
+}
+.filter-all.is-active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+}
+.filter-all:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
 }

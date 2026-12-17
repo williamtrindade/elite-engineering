@@ -56,7 +56,7 @@ beforeEach(() => {
         article('openai-new', 'openai', 2),
         article('plain', 'nvidia', 1, '')
     ];
-    state.activeFilter = null;
+    state.selectedCompanies = [];
     state.searchQuery = '';
 });
 
@@ -66,11 +66,11 @@ test('home view: featured articles are left out of the grid', () => {
 });
 
 test('filtering or searching hides the featured section and shows every match in the grid', () => {
-    state.activeFilter = 'cloudflare';
+    state.selectedCompanies = ['cloudflare'];
     assert.deepEqual(state.featuredArticles, []);
     assert.deepEqual(titles(state.gridArticles), ['cf-new', 'cf-old']);
 
-    state.activeFilter = null;
+    state.selectedCompanies = [];
     state.searchQuery = 'new';
     assert.deepEqual(state.featuredArticles, []);
     assert.deepEqual(titles(state.gridArticles), ['cf-new', 'meta-new', 'openai-new']);

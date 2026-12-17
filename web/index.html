@@ -55,12 +55,7 @@
 </head>
 <body class="antialiased">
 
-<!-- Background Decorators -->
-<div class="bg-shape shape-1"></div>
-<div class="bg-shape shape-2"></div>
-<div class="bg-shape shape-3"></div>
-
-<!-- Top bar: sticky glass strip with the EE mark and the company logos (they scroll sideways).
+<!-- Top bar: sticky strip with the EE mark and the company logos (they scroll sideways).
      The search field lives here too and expands centered over it from the bottom nav's Search
      (body.nav-searching, see src/ui/BottomNav.js) -->
 <header id="topBar" class="top-bar">
@@ -102,15 +97,40 @@
     </div>
 </header>
 
-<div class="page-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+<!-- Home layout (src/ui/UI.js): topics on the left, the feed in the middle, the reader's week and
+     the blogs to follow on the right. Below 1100px the side columns fold into the feed. -->
+<div class="page-content home-layout max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
 
-    <!-- Content Area -->
-    <main>
-        <!-- Featured posts (home view only): newest with a cover, one per company -->
-        <section id="featuredSection" class="hidden mb-12" aria-labelledby="featuredHeading">
-            <h2 id="featuredHeading" class="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-4">
-                <i class="fas fa-star accent-text mr-1"></i> Featured
-            </h2>
+    <aside class="rail rail-left" aria-labelledby="topicsHeading">
+        <h2 id="topicsHeading" class="rail-heading">Topics</h2>
+        <div id="topicList" class="topic-list">
+            <!-- Topics injected via JS -->
+        </div>
+    </aside>
+
+    <main class="home-main">
+        <!-- Today's briefing: the date, what's new since yesterday and who posted it -->
+        <section id="briefing" class="briefing hidden" aria-labelledby="briefingDate">
+            <h2 id="briefingDate" class="briefing-date"></h2>
+            <p id="briefingSummary" class="briefing-summary"></p>
+            <div id="briefingFaces" class="briefing-faces"></div>
+        </section>
+
+        <!-- Topics as chips where the left column is folded away -->
+        <div id="topicChips" class="topic-chips" aria-label="Topics"></div>
+
+        <div id="feedTabs" class="feed-tabs" role="tablist" aria-label="Feed">
+            <button type="button" role="tab" data-tab="latest" class="feed-tab">Latest</button>
+            <button type="button" role="tab" data-tab="following" class="feed-tab">Following</button>
+            <button type="button" role="tab" data-tab="saved" class="feed-tab">Saved <span data-tab-count class="feed-tab-count"></span></button>
+        </div>
+
+        <!-- What narrows the feed right now (a blog, a topic), with a way out -->
+        <div id="feedScope" class="feed-scope hidden"></div>
+
+        <!-- Top stories (plain Latest view only): newest with a cover, one per company -->
+        <section id="featuredSection" class="hidden mb-10" aria-labelledby="featuredHeading">
+            <h2 id="featuredHeading" class="sr-only">Top stories</h2>
             <div id="featuredGrid" class="featured-grid">
                 <!-- Cards injected via JS -->
             </div>
@@ -136,21 +156,33 @@
             </button>
         </div>
 
-        <!-- Empty State (No results for search/filter) -->
-        <div id="emptyState" class="hidden text-center py-20">
-            <i class="fas fa-search-minus text-5xl text-gray-600 mb-4"></i>
-            <h3 class="text-xl text-gray-400">No articles found matching these criteria.</h3>
-        </div>
+        <!-- Empty State: its text depends on the tab (UI.renderEmpty) -->
+        <div id="emptyState" class="hidden feed-empty"></div>
 
-        <!-- Articles Grid -->
-        <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
-            <!-- Cards injected via JS -->
+        <!-- The feed: one post per row, like a timeline -->
+        <div id="articlesGrid" class="timeline hidden">
+            <!-- Posts injected via JS -->
         </div>
     </main>
 
+    <aside class="rail rail-right">
+        <section id="weekPanel" class="rail-section" aria-labelledby="weekHeading">
+            <h2 id="weekHeading" class="rail-heading">Your week</h2>
+            <p id="weekSummary" class="rail-text"></p>
+        </section>
+        <section class="rail-section" aria-labelledby="blogsHeading">
+            <h2 id="blogsHeading" class="rail-heading">Most active blogs</h2>
+            <ul id="blogList" class="blog-list">
+                <!-- Blogs injected via JS -->
+            </ul>
+        </section>
+    </aside>
+
+    <div id="homeToast" class="home-toast" role="status" aria-live="polite"></div>
+
     <!-- Static text so crawlers see what the site covers without running JS.
          test/web/seo.test.js checks it names every company in data/companies.js. -->
-    <footer id="about" class="mt-20 pt-8 border-t border-white/10 text-center text-sm text-gray-500 max-w-3xl mx-auto">
+    <footer id="about" class="home-footer mt-20 pt-8 border-t border-white/10 text-center text-sm text-gray-500 max-w-3xl mx-auto">
         <h2 class="text-base font-semibold text-gray-400 mb-2">About Elite Engineering</h2>
         <p>
             Elite Engineering brings together the newest posts from the official engineering blogs of
@@ -165,7 +197,7 @@
     </footer>
 </div>
 
-<!-- Bottom nav (src/ui/BottomNav.js): icons only, floating glass pill; hidden under Reels and the viewer -->
+<!-- Bottom nav (src/ui/BottomNav.js): icons only, floating pill; hidden under Reels and the viewer -->
 <nav id="bottomNav" class="bottom-nav" aria-label="Main">
     <button type="button" data-nav-item="home" class="bottom-nav-item" aria-label="Home" title="Home">
         <i class="fas fa-house" aria-hidden="true"></i>
