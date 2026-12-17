@@ -43,6 +43,23 @@ export class UI {
             state.tab = tab;
             this.renderArticles();
         });
+        this.watchTabsStuck();
+    }
+
+    // The tabs blend into the page (and its glow) until they stick under the top bar; only then
+    // they get a background, so the posts scrolling under them don't show through the text
+    watchTabsStuck() {
+        const tabs = this.DOM.feedTabs;
+        if (!tabs || !globalThis.IntersectionObserver) return;
+        const sentinel = document.createElement('div');
+        sentinel.className = 'feed-tabs-sentinel';
+        sentinel.setAttribute('aria-hidden', 'true');
+        tabs.before(sentinel);
+        // Where they stick: their CSS top (the top bar's height, safe area included)
+        const stickTop = parseFloat(getComputedStyle(tabs).top) || 0;
+        new IntersectionObserver(([entry]) => {
+            tabs.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < stickTop + 1);
+        }, { rootMargin: `-${Math.ceil(stickTop)}px 0px 0px 0px` }).observe(sentinel);
     }
 
      DOM = {
@@ -148,13 +165,13 @@ export class UI {
 
             // White logos get .logo-white on the button, not the <img>: iOS Safari clips an image
             // whose filter sits inside the button's own filter (grayscale), so it's one filter here
-            btn.className = `company-filter w-6 h-6 sm:w-8 sm:h-8 cursor-pointer transition-all flex justify-center items-center ${isActive ? 'opacity-100 scale-110' : 'opacity-50'} ${company.whiteLogo ? 'logo-white' : ''}`;
+            btn.className = `company-filter cursor-pointer ${isActive ? 'opacity-100 scale-110' : 'opacity-50'} ${company.whiteLogo ? 'logo-white' : ''}`;
 
             if (isActive) {
                 btn.classList.add('active');
             }
 
-            btn.innerHTML = `<img src="static/${company.logo}" alt="${company.name}" title="${company.name}" class="w-full h-full object-contain">`;
+            btn.innerHTML = `<img src="static/${company.logo}" alt="${company.name}" title="${company.name}">`;
 
             btn.setAttribute('aria-pressed', String(isActive));
             // The logo row picks several blogs: each click adds or removes one

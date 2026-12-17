@@ -196,10 +196,22 @@ body::before {
     display: none;
 }
 
+/* Size here, not in Tailwind classes: the buttons are built in JS (UI.renderFilters), and when the
+   Tailwind CDN didn't generate a class in time Safari drew the logos at their file size (256px) */
 .company-filter {
     flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.2s ease;
     filter: grayscale(100%) opacity(0.6);
+}
+.company-filter img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 /* Only on real pointers: iOS Safari keeps :hover stuck on the last tapped element */
 @media (hover: hover) {
@@ -1198,10 +1210,18 @@ body.nav-searching .top-bar-row {
     display: flex;
     gap: 1.75rem;
     margin-bottom: 0.5rem;
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom: 1px solid var(--hairline);
+    transition: background-color 0.2s ease;
+}
+/* Only once stuck under the top bar (UI.watchTabsStuck): the same background as that bar */
+.feed-tabs.is-stuck {
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--hairline);
+}
+.feed-tabs-sentinel {
+    height: 1px;
+    margin-bottom: -1px;
 }
 .feed-tab {
     padding: 0.875rem 0 0.75rem;
@@ -1648,9 +1668,13 @@ button.post-author:hover {
     outline-offset: 2px;
 }
 
-/* Phones: smaller logos (UI.renderFilters) sit closer, so more fit before the row scrolls */
+/* Phones: smaller logos sit closer, so more fit before the row scrolls */
 @media (max-width: 639px) {
     #filterContainer {
         gap: 0.75rem;
+    }
+    .company-filter {
+        width: 1.5rem;
+        height: 1.5rem;
     }
 }
