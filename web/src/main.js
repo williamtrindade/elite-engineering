@@ -149,14 +149,16 @@ window.addEventListener('popstate', () => {
     if (document.body.classList.contains('nav-searching') && window.location.hash !== '#search') bottomNav.closeSearch();
 });
 
-// The filter tray picks blogs for the feed, so it closes what covers the feed first
+// The filter tray picks blogs for the feed and for Reels: it opens over Reels (which then
+// restarts on the new selection), and closes the viewer and the search page first
 filterTray = initFilterTray(document.getElementById('filterBtn'), document.getElementById('filterTray'), {
     doneBtn: document.getElementById('filterDoneBtn'),
     onOpen: () => {
-        closeOverlays();
+        viewer.close();
         bottomNav.closeSearch();
     }
 });
+ui.onFilterChange = () => reels.reload();
 
 /**
  * Reels Mode. Already in Reels, the button does nothing (it's the current place, as in Instagram)

@@ -70,24 +70,37 @@ export class ReelsUI {
         const source = !startArticle || state.filteredArticles.includes(startArticle)
             ? state.filteredArticles
             : state.allArticles;
-        const articles = [...source].sort((a, b) => b.timestamp - a.timestamp);
-        if (articles.length === 0) return;
-
-        this.articles = placeSponsors(articles, state.sponsors, { placement: 'reels', every: AD_EVERY });
-        this.articleCount = articles.length;
-
-        this.currentIndex = Math.max(0, this.articles.indexOf(startArticle));
+        if (!this.load(source, startArticle)) return;
         this.lastFocused = document.activeElement;
-
-        this.DOM.stage.innerHTML = '';
-        this.currentCard = this.createCard(this.articles[this.currentIndex]);
-        this.DOM.stage.appendChild(this.currentCard);
-        this.updateControls();
 
         this.DOM.overlay.classList.remove('hidden');
         document.body.classList.add('reels-open');
         document.addEventListener('keydown', this.onKeyDown);
         this.DOM.closeBtn.focus();
+    }
+
+    // Builds the list (newest first, sponsor slots mixed in) and shows its first card, or
+    // startArticle's. Returns false, changing nothing, when there's nothing to show.
+    load(source, startArticle = null) {
+        const articles = [...source].sort((a, b) => b.timestamp - a.timestamp);
+        if (articles.length === 0) return false;
+
+        this.articles = placeSponsors(articles, state.sponsors, { placement: 'reels', every: AD_EVERY });
+        this.articleCount = articles.length;
+        this.currentIndex = Math.max(0, this.articles.indexOf(startArticle));
+
+        this.DOM.stage.innerHTML = '';
+        this.currentCard = this.createCard(this.articles[this.currentIndex]);
+        this.DOM.stage.appendChild(this.currentCard);
+        this.updateControls();
+        return true;
+    }
+
+    // The filter changed while Reels is open (the filter tray works over it): start over on the
+    // newest post of the new selection, or keep the current list if it has none
+    reload() {
+        if (!this.isOpen || this.isAnimating) return;
+        if (!this.load(state.filteredArticles)) this.showToast('No posts for this filter');
     }
 
     close() {
@@ -113,8 +126,9 @@ export class ReelsUI {
     }
 
     onKeyDown(e) {
-        // The viewer is over the reel: Esc is its, and arrows mustn't change the reel behind it
-        if (this.viewer.isOpen) return;
+        // The viewer or the filter tray is over the reel: Esc is theirs, and arrows mustn't change
+        // the reel behind them
+        if (this.viewer.isOpen || document.body.classList.contains('filter-open')) return;
 
         if (e.key === 'ArrowDown') {
             e.preventDefault();

@@ -1785,9 +1785,9 @@ body.filter-open .filter-tray {
     .filter-tray, body.filter-open .filter-tray { transition: none; }
 }
 
-/* The filter only acts on the home feed, so it leaves the nav over Reels, the viewer and the
+/* The filter acts on the home feed and Reels, so it leaves the nav only over the viewer and the
    search page (which searches every blog) */
-body:is(.reels-open, .viewer-open, .nav-searching) #filterBtn {
+body:is(.viewer-open, .nav-searching) #filterBtn {
     display: none;
 }
 

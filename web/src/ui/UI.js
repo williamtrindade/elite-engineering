@@ -116,10 +116,12 @@ export class UI {
         this.renderArticles();
     }
 
-    // Company or topic picked from anywhere (logo row, a post, the briefing, a rail)
+    // Company or topic picked from anywhere (filter tray, a post, the briefing, a rail).
+    // onFilterChange lets main.js refresh Reels when the tray is used over it.
     update() {
         this.renderFilters();
         this.renderArticles();
+        this.onFilterChange?.();
     }
 
     // From a post or the briefing: that blog alone, like opening its profile (again: back to all)

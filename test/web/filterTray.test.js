@@ -63,3 +63,18 @@ test('the tap on the filter button itself is not "outside" (no close-then-reopen
     page.button.click();
     assert.ok(!isOpen(page));
 });
+
+test('Escape that closes the tray stops there: Reels behind it stays open', () => {
+    const page = setup();
+    let reached = 0;
+    // Registered after the tray, like Reels' own Esc handler
+    page.document.addEventListener('keydown', () => { reached += 1; });
+    page.controls.open();
+    page.document.dispatchEvent(page.key('Escape'));
+    assert.ok(!isOpen(page));
+    assert.equal(reached, 0);
+
+    // Closed, the tray lets Escape through
+    page.document.dispatchEvent(page.key('Escape'));
+    assert.equal(reached, 1);
+});

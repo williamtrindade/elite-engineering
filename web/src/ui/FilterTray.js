@@ -34,7 +34,10 @@ export function initFilterTray(button, tray, { doneBtn, onOpen = () => {} } = {}
     button.addEventListener('click', () => (isOpen() ? close() : open()));
     doneBtn?.addEventListener('click', close);
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') close();
+        if (event.key !== 'Escape' || !isOpen()) return;
+        close();
+        // Registered before Reels' handler: this Esc is the tray's, so Reels stays open
+        event.stopImmediatePropagation();
     });
     // A tap anywhere else closes it, like a menu; the button handles its own clicks
     document.addEventListener('pointerdown', (event) => {
